@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     override fun onResume() { super.onResume(); render() }
     private fun render() {
         root = VgcUi.column(this)
-        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         VgcUi.add(this,root,VgcUi.label(this,"VGC Battle Analyzer",26f),2)
         VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  0.6.1 alpha",13f,true))
         VgcUi.add(this,root,VgcUi.label(this,if (RecordingService.running) "● Registrazione attiva" else "Pronto per registrare",18f))

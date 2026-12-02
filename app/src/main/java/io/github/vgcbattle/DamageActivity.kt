@@ -30,7 +30,7 @@ class DamageActivity : Activity() {
         if (!AnalysisWorker.validName(match)) { finish(); return }
         event=runCatching { JSONObject(intent.getStringExtra("event")?:"") }.getOrElse { finish(); return }
         val root=VgcUi.column(this)
-        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         fun text(s:String)=VgcUi.label(this,s,if(s.startsWith("Champions Damage")) 22f else 14f).also { VgcUi.add(this,root,it) }
         text("Champions Damage Calculator · scenario ipotetico")
         text("Inserire nomi inglesi, SP (0–32 per stat, totale ≤66), nature, abilità, strumenti, boosts e campo. I valori iniziali NON sono set osservati. HP opzionali in punti assoluti, non percentuali.")

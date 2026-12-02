@@ -41,7 +41,7 @@ class AnalysisActivity : Activity() {
 
     private fun render() {
         root = VgcUi.column(this)
-        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         text("Analisi partita", 24f)
         text(name, 13f)
         text("OCR sperimentale: verifica tutti gli eventi. Turni non leggibili restano sconosciuti.", 16f)

@@ -42,7 +42,7 @@ class ReportActivity : Activity() {
     private fun render() {
         exportText=null
         root=VgcUi.column(this)
-        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         line("Battle Report · v0.6.1",24f)
         line(match,16f)
         val report=runCatching { JSONObject(AnalysisWorker.reportFile(this,match).readText()) }.getOrElse {
