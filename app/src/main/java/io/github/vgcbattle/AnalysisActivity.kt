@@ -37,6 +37,8 @@ class AnalysisActivity : Activity() {
         super.onDestroy()
     }
 
+    override fun onResume() { super.onResume(); if (::manager.isInitialized) render() }
+
     private fun render() {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24,24,24,24) }
         setContentView(ScrollView(this).apply { addView(root) })
@@ -60,6 +62,9 @@ class AnalysisActivity : Activity() {
         if (!file.isFile) return
         val report = runCatching { JSONObject(file.readText()) }.getOrElse { text("Report illeggibile", 16f); return }
         val events = report.getJSONArray("events")
+        button("Replay / correggi eventi") {
+            startActivity(Intent(this, ReplayActivity::class.java).putExtra("match", name))
+        }
         button("Esporta JSON") {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
