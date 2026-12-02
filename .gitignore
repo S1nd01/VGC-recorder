@@ -10,3 +10,9 @@ local.properties
 
 damage-engine/node_modules/
 damage-engine/dist/
+
+# Tournament media and local training artifacts
+/dataset/media/
+/dataset/processed/
+/dataset/annotations/local/
+__pycache__/

@@ -41,3 +41,6 @@ Temi nativi automatici Poké Ball (chiaro) e Ultra Ball (scuro), secondo imposta
 
 ## 0.7 — riconoscimento e coach
 0.6.2: normalizzazione mirata di un insieme limitato di mosse e deduplicazione, lato avversario solo da prefisso esplicito, assegnazione manuale del turno per intervallo agli eventi senza turno e non confermati. 0.6.3: OCR HP assoluti e percentuali, accoppiamento spaziale sperimentale HUD landscape; nessuna stima da pixel delle barre, nessuna attribuzione automatica del danno. 0.6.4: specie e bersaglio verificabili per evento, modulo SP/HP/natura/abilità/strumento con JSON avanzato mantenuto. 0.7: coach locale a regole su eventi confermati con lato e turno, controllo velocità, Wide Guard/spread, KO e scenari condizionali. Non addestrato, non valuta mosse legali alternative in automatico. I vecchi registri restano leggibili; esportarli prima di rianalizzare (sovrascrive le correzioni). Setup Android esplicito in CI per risolvere sdkmanager assente; esito da verificare.
+
+## Dataset 0.7.1 (PC)
+Catalogo iniziale tornei Champions e validatore offline in [dataset](dataset/README.md). Nessun video o esempio di training acquisito; autorizzazioni da verificare. La versione Android resta 0.7.0-alpha.

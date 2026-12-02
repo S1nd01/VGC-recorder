@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "scope": "Masters VGC; tournament metadata only",
+  "tournaments": [
+    {
+      "id": "laic-2027",
+      "name": "2027 Latin America International Championships",
+      "season": 2027,
+      "start": "2026-11-20",
+      "end": "2026-11-22",
+      "game": "Pokemon Champions",
+      "regulation": "M-C",
+      "priority": 1,
+      "open_team_lists": true,
+      "sources": [
+        {
+          "id": "laic-vr",
+          "url": "https://victoryroad.pro/2027-laic/",
+          "kind": "coverage",
+          "publisher": "Victory Road",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        },
+        {
+          "id": "laic-official",
+          "url": "https://press.pokemon.com/en/Catch-All-the-2027-Pokemon-Latin-America-Championships-Action-Live-Nov",
+          "kind": "event_info",
+          "publisher": "TPCi",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        },
+        {
+          "id": "laic-day1",
+          "url": "https://www.youtube.com/watch?v=McqT0f8VAXY",
+          "kind": "vod",
+          "publisher": "Play Pokémon",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        },
+        {
+          "id": "laic-day2",
+          "url": "https://www.youtube.com/watch?v=ezA58GqG5yE",
+          "kind": "vod",
+          "publisher": "Play Pokémon",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        },
+        {
+          "id": "laic-masters-final",
+          "url": "https://www.youtube.com/watch?v=XvZEVAafG9I",
+          "kind": "vod",
+          "publisher": "Play Pokémon",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "worlds-2026",
+      "name": "2026 World Championships",
+      "season": 2026,
+      "start": "2026-08-28",
+      "end": "2026-08-30",
+      "game": "Pokemon Champions",
+      "regulation": "M-B",
+      "priority": 2,
+      "open_team_lists": true,
+      "sources": [
+        {
+          "id": "worlds-vr",
+          "url": "https://victoryroad.pro/2026-worlds/",
+          "kind": "coverage",
+          "publisher": "Victory Road",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "naic-2026",
+      "name": "2026 North America International Championships",
+      "season": 2026,
+      "start": "2026-06-12",
+      "end": "2026-06-14",
+      "game": "Pokemon Champions",
+      "regulation": "M-A",
+      "priority": 3,
+      "open_team_lists": true,
+      "sources": [
+        {
+          "id": "naic-vr",
+          "url": "https://victoryroad.pro/2026-naic/",
+          "kind": "coverage",
+          "publisher": "Victory Road",
+          "access": "public_reference",
+          "training_permission": "unverified",
+          "media_download_permission": "unverified",
+          "checked_on": "2026-12-02"
+        }
+      ]
+    }
+  ]
+}
