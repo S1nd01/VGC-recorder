@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.5.0-alpha
+## Android 0.6.0-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -14,7 +14,7 @@ Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 Sorgenti per MediaProjection, servizio in primo piano, registrazione MP4 locale senza audio, elenco, riproduzione ed eliminazione. Interfaccia Android Views provvisoria.
 Non compilato né testato su dispositivo; codec, orientamento e cattura di Champions da validare. Non aggira protezioni dello schermo. Su Android 14+ ogni sessione richiede consenso.
 I video restano nello spazio privato dell'app e vengono eliminati con la disinstallazione. Nessun caricamento online.
-Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator a scenari manuali aggiunto; AI coach non implementato.
+Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator a scenari manuali e report post-partita aggiunti; AI coach non implementato.
 
 Vedere docs/acceptance.md e docs/roadmap.md.
 
@@ -25,10 +25,13 @@ Vedere docs/acceptance.md e docs/roadmap.md.
 - L'activity di consenso è landscape per il caso Champions. Dimensionamento durante rotazione, codec, avvio da overlay e supporto OEM non validati. L'overlay usa un foreground service specialUse, da valutare prima di un'eventuale distribuzione Play Store.
 
 ## Analisi post-partita
-Selezionare un match registrato e scegliere Analizza / registro, quindi Analizza video. WorkManager esegue OCR locale con ML Kit incluso, un frame ogni secondo, regole sperimentali italiano/inglese. Il registro mostra switch, KO, mosse e osservazioni HP testuali, se leggibili; esportazione JSON via Android. Tutti gli eventi richiedono revisione. Turni mancanti non vengono inventati; un turno visto prima viene marcato last_seen. Non sono ancora implementati riconoscimento grafico delle barre HP, validazione dei nomi, associazione automatica del bersaglio o calcolo del danno. Campionamento e deduplicazione possono perdere azioni rapide o ripetute; log storici sovrapposti possono generare falsi positivi. Analisi manualmente avviata, non durante la partita. I worker standard possono essere interrotti dal sistema (in particolare analisi lunghe); riprovare con video brevi. Test su registrazioni Champions indispensabili. Esportazione esplicita, nessun invio video al server.
+Selezionare un match registrato e scegliere Analizza / registro, quindi Analizza video. WorkManager esegue OCR locale con ML Kit incluso, un frame ogni secondo, regole sperimentali italiano/inglese. Il registro mostra switch, KO, mosse e osservazioni HP testuali, se leggibili; esportazione JSON via Android. Tutti gli eventi richiedono revisione. Turni mancanti non vengono inventati; un turno visto prima viene marcato last_seen. Non sono ancora implementati riconoscimento grafico delle barre HP, validazione dei nomi, associazione automatica del bersaglio o calcolo automatico del danno da OCR. Campionamento e deduplicazione possono perdere azioni rapide o ripetute; log storici sovrapposti possono generare falsi positivi. Analisi manualmente avviata, non durante la partita. I worker standard possono essere interrotti dal sistema (in particolare analisi lunghe); riprovare con video brevi. Test su registrazioni Champions indispensabili. Esportazione esplicita, nessun invio video al server.
 
 ## Replay 0.4
 Dal registro aprire Replay / correggi eventi. Navigazione per turno, filtri, seek video, aggiunta/modifica/conferma/eliminazione eventi e salvataggio JSON. Le squadre attive mostrate sono soltanto quelle ricostruite da eventi confermati e lato esplicito, non una simulazione completa. Rianalizzare sovrascrive le correzioni. Test Android ancora necessari.
 
 ## Damage calculator 0.5
 Prima della build Android: installare Node 22, eseguire npm install e npm run build dentro damage-engine. npm test verifica il motore e le meccaniche SP. La CI esegue questi passaggi prima di Gradle. Motore @smogon/calc 0.12.0 MIT, modalità generation 0, bundle locale; nessuna richiesta di rete dal calcolatore. Dal replay scegliere una mossa e Scenario danno, inserire manualmente i set e condizioni (JSON), calcolare e salvare. I risultati sono condizionali; niente deduzione automatica del set, controllo regolamento/roster, traduzione nomi, ricostruzione automatica campo o probabilità multi-hit. HP osservati opzionali in punti assoluti tramite observedBeforeHP/observedAfterHP; KO chance semplice condizionata al colpo. Calcolo e APK non verificati. Fonte: https://github.com/smogon/damage-calc.
+
+## Battle Report 0.6
+Aprire Analizza / registro → Report post-partita. Il report viene ricalcolato dai dati locali a ogni apertura: copertura del registro, KO per lato, switch in/out separati, mosse e turni con KO da rivedere. Solo gli eventi confermati contribuiscono ai conteggi; il report non deduce il risultato della partita. Gli scenari danno sono condizionali e associati al contenuto dell'evento originale (timestamp, turno, tipo, Pokémon, mossa, bersaglio, lato, HP); se modificato, mancante o ambiguo, lo scenario non è utilizzato nella revisione corrente. L'associazione non prova la correttezza dei set o del danno osservato. Esportazione TXT via selettore Android; JSON degli eventi disponibile dal registro. Nessun coaching live o AI. Test unitari aggiunti ma build e test end-to-end da verificare.

@@ -65,6 +65,9 @@ class AnalysisActivity : Activity() {
         button("Replay / correggi eventi") {
             startActivity(Intent(this, ReplayActivity::class.java).putExtra("match", name))
         }
+        button("Report post-partita") {
+            startActivity(Intent(this, ReportActivity::class.java).putExtra("match", name))
+        }
         button("Esporta JSON") {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)

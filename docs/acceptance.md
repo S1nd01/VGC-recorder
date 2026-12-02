@@ -23,3 +23,11 @@
 - Misurare precisione/recall per MOVE, SWITCH_IN, SWITCH_OUT, FAINT e TURN; verificare ordine, duplicati e turni ignoti.
 - Verificare annullamento, riapertura app, assenza video, MP4 corrotto, report vuoto, esportazione JSON.
 - Controllare durata di elaborazione, memoria, interruzione Android e cancellazione video/report.
+
+## v0.4–0.6
+- Verificare seek video, modifica/aggiunta/eliminazione eventi e salvataggio; rianalisi sostituisce le correzioni.
+- Eseguire npm test e build del bundle Champions; confrontare scenari espliciti con il damage calculator online (forme, SP, spread, condizioni, KO).
+- Verificare report vuoto, eventi non confermati, KO per lato ignoto, switch separati, turni ignoti.
+- Verificare scenari mancanti, incompatibili, corrotti, duplicati o con evento modificato; non dedurre causalità.
+- Esportare report TXT e confrontare con dati correnti; cancellare match e verificare rimozione dei dati locali.
+- Eseguire test JVM ReportEngineTest e test su smartphone. Nessun esito automatico, nessun coaching live.
