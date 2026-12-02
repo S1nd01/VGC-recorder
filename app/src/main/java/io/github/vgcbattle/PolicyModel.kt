@@ -1,0 +1,30 @@
+package io.github.vgcbattle
+
+import java.util.Locale
+
+data class PolicyChoice(val action:String,val count:Int,val frequency:Double)
+data class PolicyRanking(val level:Int,val support:Long,val actions:List<PolicyChoice>)
+object PolicyModel {
+    private val pattern=Regex("[a-z0-9][a-z0-9 .'-]{0,79}")
+    fun token(raw:String):String=raw.trim().lowercase(Locale.ROOT).also{require(pattern.matches(it)){"Nome inglese o versione non validi"}}
+    fun action(raw:String):String {
+        val parts=raw.trim().split(":",limit=2)
+        require(parts.size==2&&parts[0] in listOf("move","switch")){"Usa move:nome o switch:specie"}
+        return parts[0]+":"+token(parts[1])
+    }
+    fun rank(counts:Map<String,Map<String,Int>>, regulation:String, version:String, species:String,
+             opponents:List<String>, hp:Int, legal:Set<String>, minimum:Int):PolicyRanking? {
+        require(hp in 1..100&&opponents.size==2&&minimum>=5&&legal.size>=2)
+        val prefix=token(regulation)+"|"+token(version)
+        val mon=prefix+"|"+token(species)
+        val bucket=if(hp<=25)"low" else if(hp<=60)"mid" else "high"
+        val keys=listOf(mon+"|"+opponents.map{token(it)}.sorted().joinToString(",")+"|"+bucket,mon,prefix)
+        val allowed=legal.map{action(it)}.toSet()
+        keys.forEachIndexed { index,key ->
+            val filtered=counts[key].orEmpty().filter{it.key in allowed&&it.value>0}
+            val total=filtered.values.sumOf{it.toLong()}
+            if(total>=minimum) return PolicyRanking(index,total,filtered.entries.sortedWith(compareByDescending<Map.Entry<String,Int>>{it.value}.thenBy{it.key}).map{PolicyChoice(it.key,it.value,it.value.toDouble()/total)})
+        }
+        return null
+    }
+}

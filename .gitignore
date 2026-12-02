@@ -16,3 +16,5 @@ damage-engine/dist/
 /dataset/processed/
 /dataset/annotations/local/
 __pycache__/
+
+/models/local/

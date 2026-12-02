@@ -11,3 +11,11 @@
 - 0.6.3: HP numerici OCR e pairing spaziale sperimentale; barre pixel e riconoscimento specie automatico ancora aperti.
 - 0.6.4: modulo scenario danni e specie manuali, non inferenza set.
 - 0.7: coach a regole post-partita con evidenza, da validare; ML non ancora implementato.
+
+- 0.7.3: team sheets manual verification/import.
+- 0.7.4: strict decision validator and predecision rows.
+- 0.7.5: empirical behavior cloning and tournament split.
+- 0.7.6: descriptive HP state only; learned value pending.
+- 0.7.7: independent conditional damage comparison; full simulation pending.
+- 0.7.8: Android manual JSON model import.
+- 0.8.0-alpha: integrated pipeline scaffold; no trained real model; gates: authorized annotated tournaments, held-out metrics, Android build and device validation.

@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.7.0-alpha
+## Android 0.8.0-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -47,3 +47,6 @@ Catalogo iniziale tornei Champions e validatore offline in [dataset](dataset/REA
 
 ## Dataset 0.7.2 (PC)
 Builder offline per registri autorizzati e segmenti annotati, con controlli ID, intervalli, HP e mapping dei lati; JSONL intermedio, nessuna etichetta ML automatica. Consultare dataset/README.md. Android resta 0.7.0-alpha.
+
+## 0.8.0-alpha — ML pipeline
+Team sheet + decision validation, tournament-disjoint empirical policy training, conditional damage comparison and Android manual model import are implemented. No real training data or model bundled. Value network, joint-turn simulator, automatic state extraction and real validation are still pending. See dataset/README.md.
