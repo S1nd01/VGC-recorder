@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.2.0-alpha
+## Android 0.3.0-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -14,7 +14,7 @@ Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 Sorgenti per MediaProjection, servizio in primo piano, registrazione MP4 locale senza audio, elenco, riproduzione ed eliminazione. Interfaccia Android Views provvisoria.
 Non compilato né testato su dispositivo; codec, orientamento e cattura di Champions da validare. Non aggira protezioni dello schermo. Su Android 14+ ogni sessione richiede consenso.
 I video restano nello spazio privato dell'app e vengono eliminati con la disinstallazione. Nessun caricamento online.
-Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR, replay strutturato, damage calculator e AI coach non ancora implementati.
+Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay strutturato, damage calculator e AI coach non ancora implementati.
 
 Vedere docs/acceptance.md e docs/roadmap.md.
 
@@ -23,3 +23,6 @@ Vedere docs/acceptance.md e docs/roadmap.md.
 - Aggiungere VGC Recorder modificando le impostazioni rapide di Android. Il consenso di sistema rimane obbligatorio a ogni nuova sessione.
 - Se Champions nasconde il widget, usare il tile o la notifica di registrazione. La cattura dell'intero display può includere il widget e notifiche; preferire la cattura della sola app quando disponibile.
 - L'activity di consenso è landscape per il caso Champions. Dimensionamento durante rotazione, codec, avvio da overlay e supporto OEM non validati. L'overlay usa un foreground service specialUse, da valutare prima di un'eventuale distribuzione Play Store.
+
+## Analisi post-partita
+Selezionare un match registrato e scegliere Analizza / registro, quindi Analizza video. WorkManager esegue OCR locale con ML Kit incluso, un frame ogni secondo, regole sperimentali italiano/inglese. Il registro mostra switch, KO, mosse e osservazioni HP testuali, se leggibili; esportazione JSON via Android. Tutti gli eventi richiedono revisione. Turni mancanti non vengono inventati; un turno visto prima viene marcato last_seen. Non sono ancora implementati riconoscimento grafico delle barre HP, validazione dei nomi, correzione manuale, associazione del bersaglio o calcolo del danno. Campionamento e deduplicazione possono perdere azioni rapide o ripetute; log storici sovrapposti possono generare falsi positivi. Analisi manualmente avviata, non durante la partita. I worker standard possono essere interrotti dal sistema (in particolare analisi lunghe); riprovare con video brevi. Test su registrazioni Champions indispensabili. Esportazione esplicita, nessun invio video al server.

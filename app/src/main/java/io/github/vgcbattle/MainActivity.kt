@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32,32,32,32) }
         setContentView(ScrollView(this).apply { addView(root) })
         root.addView(TextView(this).apply { text = "VGC Battle Analyzer"; textSize = 26f })
-        root.addView(TextView(this).apply { text = "Registrazione locale · 0.2 alpha"; textSize = 16f })
+        root.addView(TextView(this).apply { text = "Registrazione locale · 0.3 alpha"; textSize = 16f })
         button("Avvia registrazione") {
             if (RecordingService.running) { toast("Registrazione già attiva"); return@button }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -47,11 +47,16 @@ class MainActivity : Activity() {
         if (files.isEmpty()) root.addView(TextView(this).apply { text = "Nessun match salvato." })
         files.forEach { file ->
             button("${file.nameWithoutExtension} · ${file.length()/1024} KB") {
-                AlertDialog.Builder(this).setTitle(file.name).setItems(arrayOf("Riproduci", "Elimina")) { _, choice ->
+                AlertDialog.Builder(this).setTitle(file.name).setItems(arrayOf("Riproduci", "Analizza / registro", "Elimina")) { _, choice ->
                     if (choice == 0) {
                         val video = VideoView(this).apply { setVideoPath(file.absolutePath); setMediaController(MediaController(this@MainActivity)); setOnPreparedListener { start() } }
                         AlertDialog.Builder(this).setTitle("Replay video").setView(video).setPositiveButton("Chiudi", null).create().apply { setOnDismissListener { video.stopPlayback() }; show() }
-                    } else AlertDialog.Builder(this).setMessage("Eliminare definitivamente questo match?").setNegativeButton("Annulla", null).setPositiveButton("Elimina") { _, _ -> if (!file.delete()) toast("Eliminazione non riuscita"); render() }.show()
+                    } else if (choice == 1) {
+                        startActivity(Intent(this, AnalysisActivity::class.java).putExtra("match", file.name))
+                    } else AlertDialog.Builder(this).setMessage("Eliminare definitivamente questo match?").setNegativeButton("Annulla", null).setPositiveButton("Elimina") { _, _ -> if (!file.delete()) toast("Eliminazione non riuscita") else {
+                            androidx.work.WorkManager.getInstance(this).cancelUniqueWork(AnalysisWorker.workName(file.name))
+                            AnalysisWorker.reportFile(this, file.name).delete()
+                        }; render() }.show()
                 }.show()
             }
         }

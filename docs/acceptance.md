@@ -16,3 +16,10 @@
 - Stop da widget, tile e notifica; verificare stato e timer coerenti, file riproducibile.
 - Verificare su Android 10, 13, 14 e 15+ dove disponibili; permessi notifiche e restrizioni OEM.
 - Verificare con Champions in landscape, selezione singola app e cattura schermo intero; nessun aggiramento di protezioni.
+
+## v0.3
+- Eseguire i test JVM del parser; sono esempi sintetici, non trascrizioni Champions validate.
+- Analizzare MP4 reale breve in italiano e inglese; confrontare con annotazione manuale.
+- Misurare precisione/recall per MOVE, SWITCH_IN, SWITCH_OUT, FAINT e TURN; verificare ordine, duplicati e turni ignoti.
+- Verificare annullamento, riapertura app, assenza video, MP4 corrotto, report vuoto, esportazione JSON.
+- Controllare durata di elaborazione, memoria, interruzione Android e cancellazione video/report.
