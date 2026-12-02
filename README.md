@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.4.0-alpha
+## Android 0.5.0-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -14,7 +14,7 @@ Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 Sorgenti per MediaProjection, servizio in primo piano, registrazione MP4 locale senza audio, elenco, riproduzione ed eliminazione. Interfaccia Android Views provvisoria.
 Non compilato né testato su dispositivo; codec, orientamento e cattura di Champions da validare. Non aggira protezioni dello schermo. Su Android 14+ ogni sessione richiede consenso.
 I video restano nello spazio privato dell'app e vengono eliminati con la disinstallazione. Nessun caricamento online.
-Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator e AI coach non ancora implementati.
+Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator a scenari manuali aggiunto; AI coach non implementato.
 
 Vedere docs/acceptance.md e docs/roadmap.md.
 
@@ -29,3 +29,6 @@ Selezionare un match registrato e scegliere Analizza / registro, quindi Analizza
 
 ## Replay 0.4
 Dal registro aprire Replay / correggi eventi. Navigazione per turno, filtri, seek video, aggiunta/modifica/conferma/eliminazione eventi e salvataggio JSON. Le squadre attive mostrate sono soltanto quelle ricostruite da eventi confermati e lato esplicito, non una simulazione completa. Rianalizzare sovrascrive le correzioni. Test Android ancora necessari.
+
+## Damage calculator 0.5
+Prima della build Android: installare Node 22, eseguire npm install e npm run build dentro damage-engine. npm test verifica il motore e le meccaniche SP. La CI esegue questi passaggi prima di Gradle. Motore @smogon/calc 0.12.0 MIT, modalità generation 0, bundle locale; nessuna richiesta di rete dal calcolatore. Dal replay scegliere una mossa e Scenario danno, inserire manualmente i set e condizioni (JSON), calcolare e salvare. I risultati sono condizionali; niente deduzione automatica del set, controllo regolamento/roster, traduzione nomi, ricostruzione automatica campo o probabilità multi-hit. HP osservati opzionali in punti assoluti tramite observedBeforeHP/observedAfterHP; KO chance semplice condizionata al colpo. Calcolo e APK non verificati. Fonte: https://github.com/smogon/damage-calc.

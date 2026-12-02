@@ -25,6 +25,15 @@ jobs:
           gradle-version: '8.9'
       - name: Install Android SDK 35
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and test Champions damage engine
+        working-directory: damage-engine
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
       - name: Build and lint
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
       - name: Upload debug APK

@@ -2,6 +2,7 @@ package io.github.vgcbattle
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.util.AtomicFile
 import android.widget.*
@@ -86,8 +87,9 @@ class ReplayActivity : Activity() {
             val label = when(type) { "SWITCH_IN" -> "↓"; "SWITCH_OUT" -> "↑"; "FAINT" -> "✕ KO"; else -> type }
             addButton(timeline, "$status ${e.optLong("timestamp_ms")/1000}s · $label · ${e.optString("pokemon","")} ${e.optString("move","")}") {
                 seek(e)
-                AlertDialog.Builder(this).setItems(arrayOf("Vai al video","Correggi / conferma","Elimina evento")) { _, choice ->
+                AlertDialog.Builder(this).setItems(arrayOf("Vai al video","Correggi / conferma","Elimina evento","Scenario danno")) { _, choice ->
                     when(choice) {
+                        3 -> if (e.optString("type") == "MOVE") startActivity(Intent(this, DamageActivity::class.java).putExtra("match",name).putExtra("event",e.toString())) else Toast.makeText(this,"Seleziona una mossa",Toast.LENGTH_SHORT).show()
                         1 -> edit(i)
                         2 -> AlertDialog.Builder(this).setMessage("Eliminare l'evento dal registro?").setNegativeButton("No",null).setPositiveButton("Sì") { _,_ -> change(i,null) }.show()
                     }

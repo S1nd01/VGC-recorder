@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32,32,32,32) }
         setContentView(ScrollView(this).apply { addView(root) })
         root.addView(TextView(this).apply { text = "VGC Battle Analyzer"; textSize = 26f })
-        root.addView(TextView(this).apply { text = "Registrazione locale · 0.4 alpha"; textSize = 16f })
+        root.addView(TextView(this).apply { text = "Registrazione locale · 0.5 alpha"; textSize = 16f })
         button("Avvia registrazione") {
             if (RecordingService.running) { toast("Registrazione già attiva"); return@button }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -56,6 +56,7 @@ class MainActivity : Activity() {
                     } else AlertDialog.Builder(this).setMessage("Eliminare definitivamente questo match?").setNegativeButton("Annulla", null).setPositiveButton("Elimina") { _, _ -> if (!file.delete()) toast("Eliminazione non riuscita") else {
                             androidx.work.WorkManager.getInstance(this).cancelUniqueWork(AnalysisWorker.workName(file.name))
                             AnalysisWorker.reportFile(this, file.name).delete()
+                            DamageActivity.scenarioFile(this, file.name).delete()
                         }; render() }.show()
                 }.show()
             }

@@ -7,3 +7,6 @@ local.properties
 *.keystore
 *.mp4
 *.part
+
+damage-engine/node_modules/
+damage-engine/dist/

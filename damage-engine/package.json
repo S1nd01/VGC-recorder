@@ -1,0 +1,15 @@
+{
+  "name": "vgc-recorder-damage-engine",
+  "version": "0.5.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test engine.test.cjs",
+    "build": "esbuild engine.cjs --bundle --platform=browser --format=iife --global-name=ChampionsCalc --outfile=dist/champions.js && node copy-license.cjs"
+  },
+  "dependencies": {
+    "@smogon/calc": "0.12.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {compute,generation}=require('./engine.cjs');
+const sp={hp:0,atk:32,def:0,spa:0,spd:0,spe:32};
+const scenario=()=>({attacker:{name:'Garchomp',nature:'Jolly',ability:'Rough Skin',item:'',sp},defender:{name:'Garchomp',nature:'Serious',ability:'Rough Skin',item:'',sp},move:'Dragon Claw',crit:false,field:{gameType:'Doubles'}});
+test('Champions generation and SP check',()=>assert.equal(generation().num,0));
+test('numeric damage range',()=>{const r=compute(scenario());assert.ok(r.max>=r.min&&r.min>0);assert.equal(r.defenderMaxHP,183)});
+test('reject invalid SP',()=>{const s=scenario();s.attacker.sp={...sp,atk:33};assert.throws(()=>compute(s))});
+test('reject non doubles',()=>{const s=scenario();s.field.gameType='Singles';assert.throws(()=>compute(s))});
+test('reject unknown species',()=>{const s=scenario();s.defender.name='not a pokemon';assert.throws(()=>compute(s))});
