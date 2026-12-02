@@ -41,9 +41,9 @@ class ReportActivity : Activity() {
     }
     private fun render() {
         exportText=null
-        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,24,24,24) }
-        setContentView(ScrollView(this).apply { addView(root) })
-        line("Battle Report · v0.6",24f)
+        root=VgcUi.column(this)
+        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        line("Battle Report · v0.6.1",24f)
         line(match,16f)
         val report=runCatching { JSONObject(AnalysisWorker.reportFile(this,match).readText()) }.getOrElse {
             line("Registro non disponibile o illeggibile. Avvia l'analisi dal match."); return
@@ -62,8 +62,9 @@ class ReportActivity : Activity() {
         }.getOrElse { invalid++; emptyList() } else emptyList()
         val s=ReportEngine.summarize(events,scenarios)
         val out=StringBuilder()
-        fun section(title:String) { line(title,20f);out.append("\n").append(title).append("\n") }
-        fun row(text:String) { line(text);out.append(text).append("\n") }
+        var sectionCard: LinearLayout? = null
+        fun section(title:String) { line(title,20f); sectionCard=VgcUi.card(this,root);out.append("\n").append(title).append("\n") }
+        fun row(text:String) { (sectionCard ?: root).addView(VgcUi.label(this,text,14f));out.append(text).append("\n") }
         out.append("VGC-recorder v0.6 — ").append(match).append("\n")
         section("Qualità del registro")
         row("Eventi confermati: %d/%d; da verificare: %d".format(s.reviewed,s.total,s.total-s.reviewed))
@@ -108,8 +109,8 @@ class ReportActivity : Activity() {
             },92)
         }
     }
-    private fun line(value:String,size:Float=16f) { root.addView(TextView(this).apply { text=value;textSize=size;setPadding(0,4,0,4) }) }
-    private fun button(value:String,action:()->Unit) { root.addView(Button(this).apply { text=value;isAllCaps=false;setOnClickListener{action()} }) }
+    private fun line(value:String,size:Float=16f) { VgcUi.add(this,root,VgcUi.label(this,value,size),4) }
+    private fun button(value:String,action:()->Unit) { VgcUi.add(this,root,VgcUi.button(this,value,primary=value=="Apri replay",action=action)) }
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
         if(requestCode!=92||resultCode!=RESULT_OK) return

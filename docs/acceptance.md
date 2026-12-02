@@ -31,3 +31,9 @@
 - Verificare scenari mancanti, incompatibili, corrotti, duplicati o con evento modificato; non dedurre causalità.
 - Esportare report TXT e confrontare con dati correnti; cancellare match e verificare rimozione dei dati locali.
 - Eseguire test JVM ReportEngineTest e test su smartphone. Nessun esito automatico, nessun coaching live.
+
+## v0.6.1
+- Verificare tema chiaro/scuro Android, testo e contrasto, rotazione e dimensioni carattere.
+- Controllare status bar/cutout, navigazione gestuale e tastiera del Damage Calculator.
+- Verificare tutte le azioni già disponibili, progress bar, eventi senza mossa, filtri e replay.
+- Installare sopra v0.6 con stessa firma e verificare conservazione dei match.

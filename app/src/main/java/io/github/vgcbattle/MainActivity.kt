@@ -21,10 +21,11 @@ class MainActivity : Activity() {
     }
     override fun onResume() { super.onResume(); render() }
     private fun render() {
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32,32,32,32) }
-        setContentView(ScrollView(this).apply { addView(root) })
-        root.addView(TextView(this).apply { text = "VGC Battle Analyzer"; textSize = 26f })
-        root.addView(TextView(this).apply { text = "Registrazione locale · 0.6 alpha"; textSize = 16f })
+        root = VgcUi.column(this)
+        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        VgcUi.add(this,root,VgcUi.label(this,"VGC Battle Analyzer",26f),2)
+        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  0.6.1 alpha",13f,true))
+        VgcUi.add(this,root,VgcUi.label(this,if (RecordingService.running) "● Registrazione attiva" else "Pronto per registrare",18f))
         button("Avvia registrazione") {
             if (RecordingService.running) { toast("Registrazione già attiva"); return@button }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -42,9 +43,9 @@ class MainActivity : Activity() {
         button("Nascondi widget") { stopService(Intent(this, OverlayService::class.java)) }
         root.addView(TextView(this).apply { text = "Dopo aver autorizzato la sovrapposizione, premi nuovamente Abilita. Puoi anche aggiungere VGC Recorder modificando le impostazioni rapide Android." })
         button("Aggiorna archivio") { render() }
-        root.addView(TextView(this).apply { text = "Match registrati"; textSize = 20f })
+        VgcUi.add(this,root,VgcUi.label(this,"Archivio partite",22f))
         val files = File(filesDir, "matches").listFiles { f -> f.extension == "mp4" }?.sortedByDescending { it.lastModified() }.orEmpty()
-        if (files.isEmpty()) root.addView(TextView(this).apply { text = "Nessun match salvato." })
+        if (files.isEmpty()) VgcUi.card(this,root).addView(VgcUi.label(this,"Nessun match salvato.\nAvvia una registrazione per iniziare.",15f,true))
         files.forEach { file ->
             button("${file.nameWithoutExtension} · ${file.length()/1024} KB") {
                 AlertDialog.Builder(this).setTitle(file.name).setItems(arrayOf("Riproduci", "Analizza / registro", "Elimina")) { _, choice ->
@@ -62,7 +63,7 @@ class MainActivity : Activity() {
             }
         }
     }
-    private fun button(label: String, action: () -> Unit) { root.addView(Button(this).apply { text = label; setOnClickListener { action() } }) }
+    private fun button(label: String, action: () -> Unit) { VgcUi.add(this,root,VgcUi.button(this,label,primary=label=="Avvia registrazione",danger=label=="Termina registrazione",action=action)) }
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
     private fun requestProjection() {
         startActivity(Intent(this, CaptureConsentActivity::class.java))

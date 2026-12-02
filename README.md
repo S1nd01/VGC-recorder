@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.6.0-alpha
+## Android 0.6.1-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -35,3 +35,6 @@ Prima della build Android: installare Node 22, eseguire npm install e npm run bu
 
 ## Battle Report 0.6
 Aprire Analizza / registro → Report post-partita. Il report viene ricalcolato dai dati locali a ogni apertura: copertura del registro, KO per lato, switch in/out separati, mosse e turni con KO da rivedere. Solo gli eventi confermati contribuiscono ai conteggi; il report non deduce il risultato della partita. Gli scenari danno sono condizionali e associati al contenuto dell'evento originale (timestamp, turno, tipo, Pokémon, mossa, bersaglio, lato, HP); se modificato, mancante o ambiguo, lo scenario non è utilizzato nella revisione corrente. L'associazione non prova la correttezza dei set o del danno osservato. Esportazione TXT via selettore Android; JSON degli eventi disponibile dal registro. Nessun coaching live o AI. Test unitari aggiunti ma build e test end-to-end da verificare.
+
+## UI 0.6.1
+Temi nativi automatici Poké Ball (chiaro) e Ultra Ball (scuro), secondo impostazione Android. Insets per status/navigation bar, card eventi con timestamp mm:ss, stato revisione, colori per tipo, progress bar e report a sezioni. Nessuna modifica al motore OCR o al calcolo danni. Test visivi e build sul dispositivo da ripetere.

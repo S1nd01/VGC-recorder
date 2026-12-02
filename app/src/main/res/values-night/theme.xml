@@ -1,0 +1,21 @@
+<resources>
+    <color name="vgc_bg">#101217</color>
+    <color name="vgc_surface">#1C2029</color>
+    <color name="vgc_ink">#F5F7FA</color>
+    <color name="vgc_muted">#B4BDCA</color>
+    <color name="vgc_accent">#F6C445</color>
+    <color name="vgc_on">#151515</color>
+    <color name="vgc_border">#39414F</color>
+    <style name="VgcTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/vgc_bg</item>
+        <item name="android:colorAccent">@color/vgc_accent</item>
+        <item name="android:textColorPrimary">@color/vgc_ink</item>
+        <item name="android:textColorSecondary">@color/vgc_muted</item>
+        <item name="android:statusBarColor">@color/vgc_bg</item>
+        <item name="android:navigationBarColor">@color/vgc_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

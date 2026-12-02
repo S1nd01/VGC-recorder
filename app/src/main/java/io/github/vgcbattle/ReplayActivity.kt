@@ -26,21 +26,22 @@ class ReplayActivity : Activity() {
         name = intent.getStringExtra("match") ?: ""
         if (!AnalysisWorker.validName(name)) { finish(); return }
         report = runCatching { JSONObject(AnalysisWorker.reportFile(this, name).readText()) }.getOrElse { finish(); return }
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(16,16,16,16) }
-        setContentView(root)
+        root = VgcUi.column(this)
+        VgcUi.install(this, root)
         video = VideoView(this)
-        root.addView(video, LinearLayout.LayoutParams(-1, (220 * resources.displayMetrics.density).toInt()))
+        root.addView(video, LinearLayout.LayoutParams(-1, VgcUi.dp(this,180)))
         video.setMediaController(MediaController(this).apply { setAnchorView(video) })
         video.setOnPreparedListener { prepared = true; video.seekTo(pendingSeek) }
         video.setVideoPath(File(File(filesDir, "matches"), name).absolutePath)
-        val nav = LinearLayout(this)
+        val nav = LinearLayout(this).apply { gravity=android.view.Gravity.CENTER_VERTICAL }
         root.addView(nav)
         addButton(nav, "← Turno") { move(-1) }
         addButton(nav, "Turno →") { move(1) }
         addButton(root, "Aggiungi evento") { edit(null) }
         val select = Spinner(this)
         val filters = arrayOf("ALL", "SWITCH", "FAINT", "MOVE")
-        select.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filters)
+        val filterLabels = arrayOf("Tutti gli eventi", "Switch", "KO", "Mosse")
+        select.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filterLabels)
         root.addView(select)
         timeline = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(timeline) }, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -77,7 +78,8 @@ class ReplayActivity : Activity() {
             val set = active.getOrPut(side) { mutableSetOf() }
             when (e.optString("type")) { "SWITCH_IN" -> set.add(mon); "SWITCH_OUT", "FAINT" -> set.remove(mon) }
         }
-        timeline.addView(TextView(this).apply { text = "Turno ${t ?: "—"} · attivi noti prima del turno: tuoi ${active["own"].orEmpty().joinToString().ifBlank { "?" }} / avversari ${active["opponent"].orEmpty().joinToString().ifBlank { "?" }}"; textSize = 17f })
+        VgcUi.add(this,timeline,VgcUi.label(this,if(t=="?") "Turno non riconosciuto" else "Turno ${t ?: "—"}",22f))
+        VgcUi.card(this,timeline).addView(VgcUi.label(this,"Attivi noti prima del turno: tuoi ${active["own"].orEmpty().joinToString().ifBlank { "?" }} / avversari ${active["opponent"].orEmpty().joinToString().ifBlank { "?" }}",13f,true))
         for (i in 0 until events.length()) {
             val e = events.getJSONObject(i)
             if (key(e) != t) continue
@@ -85,7 +87,8 @@ class ReplayActivity : Activity() {
             if (filter != "ALL" && !type.startsWith(filter)) continue
             val status = if (e.optBoolean("review_required", true)) "?" else "✓"
             val label = when(type) { "SWITCH_IN" -> "↓"; "SWITCH_OUT" -> "↑"; "FAINT" -> "✕ KO"; else -> type }
-            addButton(timeline, "$status ${e.optLong("timestamp_ms")/1000}s · $label · ${e.optString("pokemon","")} ${e.optString("move","")}") {
+            val title = listOf("pokemon","move").map { if(e.isNull(it)) "" else e.optString(it) }.filter { it.isNotBlank() && it!="null" }.joinToString(" · ").ifBlank { e.optString("evidence",label) }
+            VgcUi.event(this,timeline,type,e.optLong("timestamp_ms"),title,e.optBoolean("review_required",true)) {
                 seek(e)
                 AlertDialog.Builder(this).setItems(arrayOf("Vai al video","Correggi / conferma","Elimina evento","Scenario danno")) { _, choice ->
                     when(choice) {
@@ -144,6 +147,6 @@ class ReplayActivity : Activity() {
             report = next; cursor = cursor.coerceAtMost((turns().size-1).coerceAtLeast(0)); render(); true
         } catch(e: Exception) { Toast.makeText(this,"Salvataggio non riuscito",Toast.LENGTH_LONG).show(); false }
     }
-    private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) { parent.addView(Button(this).apply { text=label; isAllCaps=false; setOnClickListener { action() } }) }
+    private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) { val btn=VgcUi.button(this,label,action=action); if(parent.orientation==LinearLayout.HORIZONTAL) parent.addView(btn,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(0,VgcUi.dp(this@ReplayActivity,6),VgcUi.dp(this@ReplayActivity,4),VgcUi.dp(this@ReplayActivity,6))}) else VgcUi.add(this,parent,btn) }
     override fun onDestroy() { if (::video.isInitialized) video.stopPlayback(); super.onDestroy() }
 }

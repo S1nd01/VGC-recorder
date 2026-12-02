@@ -29,14 +29,14 @@ class DamageActivity : Activity() {
         match=intent.getStringExtra("match")?:""
         if (!AnalysisWorker.validName(match)) { finish(); return }
         event=runCatching { JSONObject(intent.getStringExtra("event")?:"") }.getOrElse { finish(); return }
-        val root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(16,16,16,16) }
-        setContentView(ScrollView(this).apply { addView(root) })
-        fun text(s:String)=TextView(this).apply { text=s; root.addView(this) }
+        val root=VgcUi.column(this)
+        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        fun text(s:String)=VgcUi.label(this,s,if(s.startsWith("Champions Damage")) 22f else 14f).also { VgcUi.add(this,root,it) }
         text("Champions Damage Calculator · scenario ipotetico")
         text("Inserire nomi inglesi, SP (0–32 per stat, totale ≤66), nature, abilità, strumenti, boosts e campo. I valori iniziali NON sono set osservati. HP opzionali in punti assoluti, non percentuali.")
         val input=EditText(this).apply { minLines=10; textSize=13f; setText(template().toString(2)); root.addView(this) }
         val output=text("Caricamento motore locale…")
-        val run=Button(this).apply { text="Calcola e salva scenario"; isEnabled=false; root.addView(this) }
+        val run=VgcUi.button(this,"Calcola e salva scenario",primary=true) {}.apply { isEnabled=false; VgcUi.add(this@DamageActivity,root,this) }
         web=WebView(this).apply {
             settings.javaScriptEnabled=true
             settings.blockNetworkLoads=true

@@ -40,14 +40,16 @@ class AnalysisActivity : Activity() {
     override fun onResume() { super.onResume(); if (::manager.isInitialized) render() }
 
     private fun render() {
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24,24,24,24) }
-        setContentView(ScrollView(this).apply { addView(root) })
-        text("Registro · $name", 22f)
+        root = VgcUi.column(this)
+        VgcUi.install(this, ScrollView(this).apply { addView(root); fillViewport = true })
+        text("Analisi partita", 24f)
+        text(name, 13f)
         text("OCR sperimentale: verifica tutti gli eventi. Turni non leggibili restano sconosciuti.", 16f)
         val active = info?.state?.isFinished == false
         if (active) {
             val progress = info?.progress?.getInt("percent", 0) ?: 0
-            text("Analisi: ${info?.state} · $progress%", 16f)
+            text("Analisi: ${info?.state} · $progress%", 20f)
+            VgcUi.add(this,root,ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=100; this.progress=progress; progressTintList=android.content.res.ColorStateList.valueOf(getColor(R.color.vgc_accent)) })
             button("Annulla analisi") { manager.cancelUniqueWork(AnalysisWorker.workName(name)) }
             return
         }
@@ -90,7 +92,7 @@ class AnalysisActivity : Activity() {
                 "FAINT" -> "✕ KO"
                 else -> e.optString("type")
             }
-            button("$time · $label · ${e.optString("evidence")}") {
+            VgcUi.event(this,root,e.optString("type"),e.optLong("timestamp_ms"),e.optString("evidence"),e.optBoolean("review_required",true)) {
                 AlertDialog.Builder(this).setTitle("Evento da verificare")
                     .setMessage("Turno: $turn (${e.optString("turn_source")})\n${e.optString("evidence")}")
                     .setPositiveButton("Chiudi", null).show()
@@ -99,10 +101,10 @@ class AnalysisActivity : Activity() {
     }
 
     private fun text(value: String, size: Float) {
-        root.addView(TextView(this).apply { text = value; textSize = size })
+        VgcUi.add(this,root,VgcUi.label(this,value,size,size<16),4)
     }
     private fun button(value: String, action: () -> Unit) {
-        root.addView(Button(this).apply { text = value; isAllCaps = false; setOnClickListener { action() } })
+        VgcUi.add(this,root,VgcUi.button(this,value,primary=value=="Analizza video" || value=="Replay / correggi eventi",danger=value=="Annulla analisi",action=action))
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
