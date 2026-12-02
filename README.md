@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.6.1-alpha
+## Android 0.7.0-alpha
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -12,9 +12,9 @@ Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 ## Stato
 Sorgenti per MediaProjection, servizio in primo piano, registrazione MP4 locale senza audio, elenco, riproduzione ed eliminazione. Interfaccia Android Views provvisoria.
-Non compilato né testato su dispositivo; codec, orientamento e cattura di Champions da validare. Non aggira protezioni dello schermo. Su Android 14+ ogni sessione richiede consenso.
+v0.6 compilata e provata su un dispositivo Android; le modifiche 0.7 richiedono una nuova build e validazione. Non aggira protezioni dello schermo. Su Android 14+ ogni sessione richiede consenso.
 I video restano nello spazio privato dell'app e vengono eliminati con la disinstallazione. Nessun caricamento online.
-Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator a scenari manuali e report post-partita aggiunti; AI coach non implementato.
+Widget flottante opzionale e TileService aggiunti; entrambi richiedono test su dispositivo. OCR sperimentale e registro JSON aggiunti. Replay con video e revisione manuale aggiunto. Damage calculator a scenari manuali e report post-partita aggiunti; coach a regole aggiunto (non ML).
 
 Vedere docs/acceptance.md e docs/roadmap.md.
 
@@ -38,3 +38,6 @@ Aprire Analizza / registro → Report post-partita. Il report viene ricalcolato 
 
 ## UI 0.6.1
 Temi nativi automatici Poké Ball (chiaro) e Ultra Ball (scuro), secondo impostazione Android. Insets per status/navigation bar, card eventi con timestamp mm:ss, stato revisione, colori per tipo, progress bar e report a sezioni. Nessuna modifica al motore OCR o al calcolo danni. Test visivi e build sul dispositivo da ripetere.
+
+## 0.7 — riconoscimento e coach
+0.6.2: normalizzazione mirata di un insieme limitato di mosse e deduplicazione, lato avversario solo da prefisso esplicito, assegnazione manuale del turno per intervallo agli eventi senza turno e non confermati. 0.6.3: OCR HP assoluti e percentuali, accoppiamento spaziale sperimentale HUD landscape; nessuna stima da pixel delle barre, nessuna attribuzione automatica del danno. 0.6.4: specie e bersaglio verificabili per evento, modulo SP/HP/natura/abilità/strumento con JSON avanzato mantenuto. 0.7: coach locale a regole su eventi confermati con lato e turno, controllo velocità, Wide Guard/spread, KO e scenari condizionali. Non addestrato, non valuta mosse legali alternative in automatico. I vecchi registri restano leggibili; esportarli prima di rianalizzare (sovrascrive le correzioni). Setup Android esplicito in CI per risolvere sdkmanager assente; esito da verificare.

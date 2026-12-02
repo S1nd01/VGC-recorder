@@ -51,9 +51,16 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                     val task = recognizer.process(InputImage.fromBitmap(bitmap, 0))
                     try {
                         val recognized = Tasks.await(task, 30, TimeUnit.SECONDS)
-                        val lines = recognized.textBlocks.flatMap { block ->
+                        val rawLines = recognized.textBlocks.flatMap { block ->
                             block.lines.map { it.text } + listOf(block.text.replace('\n', ' '))
                         }
+                        val hud = if(bitmap.width>bitmap.height) RecognitionRules.hud(
+                            recognized.textBlocks.flatMap { it.lines }.mapNotNull { l ->
+                                val box=l.boundingBox ?: return@mapNotNull null
+                                HudText(l.text,box.exactCenterX()/bitmap.width.toDouble(),
+                                    box.exactCenterY()/bitmap.height.toDouble(),box.width()/bitmap.width.toDouble(),box.height()/bitmap.height.toDouble())
+                            }) else emptyList()
+                        val lines=rawLines+hud.map { it.evidence }
                         parser.ingest(time, lines).forEach { e ->
                             events.put(JSONObject().apply {
                                 put("timestamp_ms", e.timestampMs)
@@ -62,6 +69,10 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                                 put("pokemon", e.pokemon ?: JSONObject.NULL)
                                 put("move", e.move ?: JSONObject.NULL)
                                 put("hp_percent", e.hp ?: JSONObject.NULL)
+                                put("hp_current", e.hpCurrent ?: JSONObject.NULL)
+                                put("hp_max", e.hpMax ?: JSONObject.NULL)
+                                put("side", e.side ?: JSONObject.NULL)
+                                put("hp_source", if(e.type==EventType.HP_OBSERVATION) "ocr_candidate" else JSONObject.NULL)
                                 put("evidence", e.evidence)
                                 put("turn_source", e.turnSource)
                                 put("review_required", e.reviewRequired)
@@ -80,7 +91,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
             check(frames > 0) { "Nessun fotogramma decodificato" }
             if (isStopped || !source.isFile) return Result.failure()
             val report = JSONObject().apply {
-                put("schema_version", 1)
+                put("schema_version", 2)
                 put("match_id", name.removeSuffix(".mp4"))
                 put("platform", "Pokemon Champions")
                 put("duration_ms", duration)

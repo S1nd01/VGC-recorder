@@ -37,3 +37,9 @@
 - Controllare status bar/cutout, navigazione gestuale e tastiera del Damage Calculator.
 - Verificare tutte le azioni già disponibili, progress bar, eventi senza mossa, filtri e replay.
 - Installare sopra v0.6 con stessa firma e verificare conservazione dei match.
+
+## 0.7
+- Eseguire RecognitionRulesTest, CoachEngineTest e regressioni esistenti. Verificare Dragon Energyl, mosse diverse, HP 155/307, HUD ambiguo, lato ignoto.
+- Controllare turni assegnati solo agli eventi ignoti non confermati nell'intervallo, specie manuali e invalidazione scenari modificati.
+- Verificare modulo danni, JSON avanzato e range contro Smogon; coach non produce indicazioni su eventi non confermati, ignoti o senza lato. Non attribuisce successo delle mosse.
+- Verificare aggiornamento senza perdita registrazioni e nuova analisi su video esportato. Calibrare coordinate HUD e misurare precisione/recall.

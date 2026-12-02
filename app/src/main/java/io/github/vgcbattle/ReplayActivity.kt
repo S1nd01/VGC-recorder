@@ -38,9 +38,10 @@ class ReplayActivity : Activity() {
         addButton(nav, "← Turno") { move(-1) }
         addButton(nav, "Turno →") { move(1) }
         addButton(root, "Aggiungi evento") { edit(null) }
+        addButton(root, "Assegna turno per intervallo") { assignTurn() }
         val select = Spinner(this)
-        val filters = arrayOf("ALL", "SWITCH", "FAINT", "MOVE")
-        val filterLabels = arrayOf("Tutti gli eventi", "Switch", "KO", "Mosse")
+        val filters = arrayOf("ALL", "SWITCH", "FAINT", "MOVE", "HP_OBSERVATION")
+        val filterLabels = arrayOf("Tutti gli eventi", "Switch", "KO", "Mosse", "HP")
         select.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filterLabels)
         root.addView(select)
         timeline = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -87,8 +88,9 @@ class ReplayActivity : Activity() {
             if (filter != "ALL" && !type.startsWith(filter)) continue
             val status = if (e.optBoolean("review_required", true)) "?" else "✓"
             val label = when(type) { "SWITCH_IN" -> "↓"; "SWITCH_OUT" -> "↑"; "FAINT" -> "✕ KO"; else -> type }
-            val title = listOf("pokemon","move").map { if(e.isNull(it)) "" else e.optString(it) }.filter { it.isNotBlank() && it!="null" }.joinToString(" · ").ifBlank { e.optString("evidence",label) }
-            VgcUi.event(this,timeline,type,e.optLong("timestamp_ms"),title,e.optBoolean("review_required",true)) {
+            val title = listOf("pokemon","move","species").map { if(e.isNull(it)) "" else e.optString(it) }.filter { it.isNotBlank() && it!="null" }.joinToString(" · ").ifBlank { e.optString("evidence",label) }
+            val hpText=if(type=="HP_OBSERVATION"&&!e.isNull("hp_percent")) " · "+e.optInt("hp_percent")+"%"+(if(!e.isNull("hp_current")&&!e.isNull("hp_max")) " ("+e.optInt("hp_current")+"/"+e.optInt("hp_max")+")" else "") else ""
+            VgcUi.event(this,timeline,type,e.optLong("timestamp_ms"),title+hpText,e.optBoolean("review_required",true)) {
                 seek(e)
                 AlertDialog.Builder(this).setItems(arrayOf("Vai al video","Correggi / conferma","Elimina evento","Scenario danno")) { _, choice ->
                     when(choice) {
@@ -113,14 +115,20 @@ class ReplayActivity : Activity() {
         val turn = field("Turno (vuoto se ignoto)",value("turn"))
         val time = field("Timestamp millisecondi",value("timestamp_ms").ifBlank { video.currentPosition.coerceAtLeast(0).toString() })
         val mon = field("Pokémon",value("pokemon"))
+        val species = field("Specie inglese (se verificata)",value("species"))
         val move = field("Mossa",value("move"))
         val target = field("Bersaglio (se noto)",value("target"))
+        val targetSpecies = field("Specie bersaglio (se verificata)",value("target_species"))
         val hp = field("HP % osservati",value("hp_percent"))
+        val hpRatio=field("HP assoluti (es. 155/155)",if(value("hp_current").isNotBlank()&&value("hp_max").isNotBlank()) value("hp_current")+"/"+value("hp_max") else "")
         val sides = listOf("unknown","own","opponent")
         val side = Spinner(this).apply { adapter = ArrayAdapter(this@ReplayActivity,android.R.layout.simple_spinner_dropdown_item,sides); setSelection(sides.indexOf(value("side")).coerceAtLeast(0)); form.addView(this) }
         val dialog = AlertDialog.Builder(this).setTitle("Evento verificato manualmente").setView(ScrollView(this).apply { addView(form) }).setNegativeButton("Annulla",null).setPositiveButton("Salva",null).create()
         dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val t = turn.text.toString().trim(); val h = hp.text.toString().trim(); val ts = time.text.toString().toLongOrNull()
+            val ratio=hpRatio.text.toString().trim(); val reading=RecognitionRules.hp(ratio)
+            if(ratio.isNotEmpty() && reading?.maximum==null) { Toast.makeText(this,"HP assoluti non validi",Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+            if(reading!=null && h.isNotEmpty() && h.toIntOrNull()!=reading.percent) { Toast.makeText(this,"HP % e assoluti non coerenti",Toast.LENGTH_SHORT).show(); return@setOnClickListener }
             if (ts == null || ts < 0 || ts >= report.optLong("duration_ms",Long.MAX_VALUE) || (t.isNotEmpty() && (t.toIntOrNull() ?: 0) <= 0) || (h.isNotEmpty() && (h.toIntOrNull() ?: -1) !in 0..100)) {
                 Toast.makeText(this,"Controlla turno, tempo e HP",Toast.LENGTH_SHORT).show(); return@setOnClickListener
             }
@@ -128,7 +136,8 @@ class ReplayActivity : Activity() {
                 put("timestamp_ms",ts); put("turn",t.toIntOrNull() ?: JSONObject.NULL)
                 put("type",type.selectedItem.toString()); put("pokemon",mon.text.toString().trim().ifBlank { "" })
                 put("move",move.text.toString().trim()); put("target",target.text.toString().trim())
-                put("hp_percent",h.toIntOrNull() ?: JSONObject.NULL); put("side",side.selectedItem.toString())
+                put("species",species.text.toString().trim()); put("target_species",targetSpecies.text.toString().trim())
+                put("hp_percent",reading?.percent ?: h.toIntOrNull() ?: JSONObject.NULL); put("hp_current",reading?.current ?: JSONObject.NULL); put("hp_max",reading?.maximum ?: JSONObject.NULL); put("side",side.selectedItem.toString())
                 put("turn_source","manual"); put("review_required",false)
                 if (index == null) put("evidence","Inserimento manuale")
             }
@@ -136,9 +145,40 @@ class ReplayActivity : Activity() {
         } }
         dialog.show()
     }
+    private fun assignTurn() {
+        val form=VgcUi.column(this)
+        fun field(title:String, initial:String):EditText {
+            form.addView(VgcUi.label(this,title))
+            return EditText(this).apply { setText(initial);inputType=android.text.InputType.TYPE_CLASS_NUMBER;form.addView(this) }
+        }
+        val start=field("Da secondo (incluso)",(video.currentPosition/1000).toString())
+        val end=field("A secondo (escluso)","")
+        val number=field("Numero turno verificato","")
+        val d=AlertDialog.Builder(this).setTitle("Assegna turno agli eventi non ancora confermati")
+            .setView(ScrollView(this).apply{addView(form)}).setNegativeButton("Annulla",null).setPositiveButton("Applica",null).create()
+        d.setOnShowListener { d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val a=start.text.toString().toLongOrNull();val b=end.text.toString().toLongOrNull();val t=number.text.toString().toIntOrNull()
+            if(a==null||b==null||t==null||a<0||b<=a||b>3601||t<=0) {
+                Toast.makeText(this,"Intervallo o turno non valido",Toast.LENGTH_SHORT).show();return@setOnClickListener
+            }
+            val rows=(0 until events.length()).map { JSONObject(events.getJSONObject(it).toString()) }
+            var count=0
+            rows.forEach { e ->
+                if(e.optBoolean("review_required",true)&&e.isNull("turn")&&e.optLong("timestamp_ms") in a*1000 until b*1000) {
+                    e.put("turn",t);e.put("turn_source","manual_interval");count++
+                }
+            }
+            if(count==0) { Toast.makeText(this,"Nessun evento idoneo",Toast.LENGTH_SHORT).show();return@setOnClickListener }
+            if(saveEvents(rows)) { Toast.makeText(this,"Eventi aggiornati: "+count,Toast.LENGTH_SHORT).show();d.dismiss() }
+        } }
+        d.show()
+    }
     private fun change(index: Int?, replacement: JSONObject?): Boolean {
         val list = (0 until events.length()).filter { it != index }.map { events.getJSONObject(it) }.toMutableList()
         replacement?.let { list.add(it) }
+        return saveEvents(list)
+    }
+    private fun saveEvents(list: List<JSONObject>):Boolean {
         val next = JSONObject(report.toString()).put("events",JSONArray(list.sortedBy { it.optLong("timestamp_ms") }))
         val atomic = AtomicFile(AnalysisWorker.reportFile(this,name))
         return try {

@@ -13,7 +13,10 @@ data class BattleEvent(
     val hp: Int? = null,
     val evidence: String,
     val turnSource: String,
-    val reviewRequired: Boolean = true
+    val reviewRequired: Boolean = true,
+    val side: String? = null,
+    val hpCurrent: Int? = null,
+    val hpMax: Int? = null
 )
 
 /** Heuristic candidates, not a simulator or a verified Champions message grammar. */
@@ -33,7 +36,7 @@ class BattleParser {
         EventType.SWITCH_OUT to Regex("""^.{1,48}?\s+(?:withdrew|ha ritirato|ritira)\s+$name[!.]?$""", options),
         EventType.DAMAGE to Regex("""^$name\s+(?:lost\s+HP|lost\s+\d{1,3}%\s+of its health|ha perso PS|ha subito danni)[!.]?$""", options),
         EventType.HEAL to Regex("""^$name\s+(?:restored its HP|recovered HP|ha recuperato PS)[!.]?$""", options),
-        EventType.HP_OBSERVATION to Regex("""^$name\s+(\d{1,3})\s*%$""", options)
+        EventType.HP_OBSERVATION to Regex("""^$name\s+(\d{1,4}\s*/\s*\d{1,4}|\d{1,3}\s*%)$""", options)
     )
 
     fun ingest(timestampMs: Long, lines: List<String>): List<BattleEvent> {
@@ -62,7 +65,7 @@ class BattleParser {
         normalized.forEach { line ->
             val candidate = parse(line, timestampMs, effectiveTurn, source) ?: return@forEach
             val key = listOf(candidate.type, candidate.turn, candidate.pokemon?.lowercase(Locale.ROOT),
-                candidate.move?.lowercase(Locale.ROOT), candidate.hp).joinToString("|")
+                candidate.move?.lowercase(Locale.ROOT), candidate.hp,candidate.hpCurrent,candidate.hpMax,candidate.side).joinToString("|")
             val previous = lastSeen.put(key, timestampMs)
             if (previous == null || timestampMs - previous > 2500) events += candidate
         }
@@ -73,10 +76,11 @@ class BattleParser {
         for ((type, regex) in patterns) {
             val m = regex.matchEntire(line) ?: continue
             val pokemon = m.groupValues[1].replace(Regex("""^(?:the opposing|opposing|il nemico|l'avversario)\s+""", options), "").trim()
-            val hp = if (type == EventType.HP_OBSERVATION) m.groupValues[2].toIntOrNull() else null
-            if (type == EventType.HP_OBSERVATION && (hp == null || hp !in 0..100)) continue
-            return BattleEvent(time, t, type, pokemon, if (type == EventType.MOVE) m.groupValues[2].trim() else null,
-                hp, line, source)
+            val hp = if (type == EventType.HP_OBSERVATION) RecognitionRules.hp(m.groupValues[2]) else null
+            if (type == EventType.HP_OBSERVATION && hp == null) continue
+            val side = if (m.groupValues[1] != pokemon) "opponent" else null
+            return BattleEvent(time, t, type, pokemon, if (type == EventType.MOVE) RecognitionRules.normalizeMove(m.groupValues[2]) else null,
+                hp?.percent, line, source, side=side, hpCurrent=hp?.current, hpMax=hp?.maximum)
         }
         return null
     }

@@ -26,7 +26,8 @@ class ReportActivity : Activity() {
     private fun event(o: JSONObject) = ReportEvent(
         o.optLong("timestamp_ms",-1), o.optInt("turn",0).takeIf { it>0 },
         value(o,"type"),value(o,"pokemon"),value(o,"move"),value(o,"target"),value(o,"side"),
-        !o.optBoolean("review_required",true), o.optInt("hp_percent",-1).takeIf { it in 0..100 })
+        !o.optBoolean("review_required",true), o.optInt("hp_percent",-1).takeIf { it in 0..100 },
+        value(o,"species"),value(o,"target_species"),o.optInt("hp_current",-1).takeIf{it>=0},o.optInt("hp_max",-1).takeIf{it>0})
     private fun damage(o: JSONObject): SavedDamage {
         val scenario=o.getJSONObject("scenario")
         val result=o.getJSONObject("result")
@@ -43,7 +44,7 @@ class ReportActivity : Activity() {
         exportText=null
         root=VgcUi.column(this)
         VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
-        line("Battle Report · v0.6.1",24f)
+        line("Battle Report · v0.7",24f)
         line(match,16f)
         val report=runCatching { JSONObject(AnalysisWorker.reportFile(this,match).readText()) }.getOrElse {
             line("Registro non disponibile o illeggibile. Avvia l'analisi dal match."); return
@@ -65,7 +66,7 @@ class ReportActivity : Activity() {
         var sectionCard: LinearLayout? = null
         fun section(title:String) { line(title,20f); sectionCard=VgcUi.card(this,root);out.append("\n").append(title).append("\n") }
         fun row(text:String) { (sectionCard ?: root).addView(VgcUi.label(this,text,14f));out.append(text).append("\n") }
-        out.append("VGC-recorder v0.6 — ").append(match).append("\n")
+        out.append("VGC-recorder v0.7 — ").append(match).append("\n")
         section("Qualità del registro")
         row("Eventi confermati: %d/%d; da verificare: %d".format(s.reviewed,s.total,s.total-s.reviewed))
         row("Eventi con turno ignoto: "+s.unknownTurn)
@@ -100,6 +101,15 @@ class ReportActivity : Activity() {
         if(s.prompts.isEmpty()) row("Nessuna segnalazione dalle regole attuali; non è una valutazione strategica completa.")
         s.prompts.forEach { row("• "+it) }
         row("Non vengono attribuite cause dei KO, errori strategici o probabilità di vittoria automaticamente.")
+        section("Coach post-partita · regole esperte")
+        val coaching=CoachEngine.review(events,s.scenarios)
+        row("Suggerimenti condizionali, non un modello ML addestrato. Solo eventi confermati con turno noto.")
+        if(coaching.isEmpty()) row("Evidenza insufficiente per suggerimenti tattici specifici.")
+        coaching.forEach { tip ->
+            row("T"+tip.turn+" · "+tip.title)
+            row("Evidenza: "+tip.evidence)
+            row("Da valutare: "+tip.question)
+        }
         exportText=out.toString()
         button("Apri replay") { startActivity(Intent(this,ReplayActivity::class.java).putExtra("match",match)) }
         button("Esporta report TXT") {

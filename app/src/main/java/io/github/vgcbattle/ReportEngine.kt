@@ -2,7 +2,7 @@ package io.github.vgcbattle
 
 data class ReportEvent(val timestampMs: Long, val turn: Int?, val type: String,
     val pokemon: String = "", val move: String = "", val target: String = "",
-    val side: String = "", val reviewed: Boolean = false, val hp: Int? = null)
+    val side: String = "", val reviewed: Boolean = false, val hp: Int? = null, val species: String = "", val targetSpecies: String = "", val hpCurrent: Int? = null, val hpMax: Int? = null)
 data class SavedDamage(val event: ReportEvent, val attacker: String, val defender: String,
     val move: String, val min: Int, val max: Int, val koChance: Double?,
     val compatible: Boolean?, val engine: String, val currentHp: Int?)

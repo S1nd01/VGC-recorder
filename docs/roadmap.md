@@ -6,3 +6,8 @@
 - 0.5: integrazione sorgente Smogon Champions e scenari manuali; verifica motore ancora necessaria.
 - 0.6: report post-match a regole, statistiche confermate, scenari condizionali, export TXT. Nessun coaching durante partite.
 - Gate prima di 0.7: build APK, test Android reale, calibrazione OCR e confronto danni con calcolatore online.
+
+- 0.6.2: regole OCR mirate e assegnazione turni assistita; rilevamento automatico confini turno ancora da calibrare.
+- 0.6.3: HP numerici OCR e pairing spaziale sperimentale; barre pixel e riconoscimento specie automatico ancora aperti.
+- 0.6.4: modulo scenario danni e specie manuali, non inferenza set.
+- 0.7: coach a regole post-partita con evidenza, da validare; ML non ancora implementato.
