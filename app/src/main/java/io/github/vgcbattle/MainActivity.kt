@@ -5,15 +5,15 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import android.net.Uri
+import android.provider.Settings
 import android.widget.*
 import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
-    private val requestCapture = 101
     private val requestNotifications = 102
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32,32,32,32) }
         setContentView(ScrollView(this).apply { addView(root) })
         root.addView(TextView(this).apply { text = "VGC Battle Analyzer"; textSize = 26f })
-        root.addView(TextView(this).apply { text = "Registrazione locale · 0.1 alpha"; textSize = 16f })
+        root.addView(TextView(this).apply { text = "Registrazione locale · 0.2 alpha"; textSize = 16f })
         button("Avvia registrazione") {
             if (RecordingService.running) { toast("Registrazione già attiva"); return@button }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -35,6 +35,12 @@ class MainActivity : Activity() {
             if (RecordingService.running) startService(Intent(this, RecordingService::class.java).setAction(RecordingService.STOP))
             else toast("Nessuna registrazione attiva")
         }
+        button("Abilita widget flottante") {
+            if (Settings.canDrawOverlays(this)) startForegroundService(Intent(this, OverlayService::class.java))
+            else startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        button("Nascondi widget") { stopService(Intent(this, OverlayService::class.java)) }
+        root.addView(TextView(this).apply { text = "Dopo aver autorizzato la sovrapposizione, premi nuovamente Abilita. Puoi anche aggiungere VGC Recorder modificando le impostazioni rapide Android." })
         button("Aggiorna archivio") { render() }
         root.addView(TextView(this).apply { text = "Match registrati"; textSize = 20f })
         val files = File(filesDir, "matches").listFiles { f -> f.extension == "mp4" }?.sortedByDescending { it.lastModified() }.orEmpty()
@@ -53,18 +59,11 @@ class MainActivity : Activity() {
     private fun button(label: String, action: () -> Unit) { root.addView(Button(this).apply { text = label; setOnClickListener { action() } }) }
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
     private fun requestProjection() {
-        val manager = getSystemService(MediaProjectionManager::class.java)
-        startActivityForResult(manager.createScreenCaptureIntent(), requestCapture)
+        startActivity(Intent(this, CaptureConsentActivity::class.java))
     }
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)
         if (code == requestNotifications) requestProjection()
     }
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == requestCapture && resultCode == RESULT_OK && data != null) {
-            startForegroundService(Intent(this, RecordingService::class.java).setAction(RecordingService.START).putExtra("resultCode", resultCode).putExtra("data", data))
-            toast("Apri Pokémon Champions; termina dalla notifica o da questa app.")
-        }
-    }
+
 }

@@ -2,6 +2,8 @@ package io.github.vgcbattle
 
 import android.app.*
 import android.content.Intent
+import android.content.ComponentName
+import android.service.quicksettings.TileService
 import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -22,6 +24,8 @@ class RecordingService : Service() {
         const val START = "vgc.START"
         const val STOP = "vgc.STOP"
         @Volatile var running = false
+            private set
+        @Volatile var startedAt = 0L
             private set
     }
     private var projection: MediaProjection? = null
@@ -57,7 +61,7 @@ class RecordingService : Service() {
         manager.createNotificationChannel(NotificationChannel("recorder", "Registrazione match", NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 1, Intent(this, RecordingService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Builder(this, "recorder").setSmallIcon(android.R.drawable.ic_menu_camera).setContentTitle("VGC · Registrazione match").setContentText("Premi Termina per salvare il video").setOngoing(true).setContentIntent(open).addAction(Notification.Action.Builder(null, "Termina", stop).build()).build()
+        return Notification.Builder(this, "recorder").setSmallIcon(android.R.drawable.ic_menu_camera).setContentTitle("VGC · Registrazione match").setContentText("Premi Termina per salvare il video").setOngoing(true).setContentIntent(open).addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_media_pause), "Termina", stop).build()).build()
     }
     @Suppress("DEPRECATION")
     private fun begin(code: Int, token: Intent) {
@@ -88,7 +92,9 @@ class RecordingService : Service() {
         display = p.createVirtualDisplay("VGC", width, height, metrics.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, rec.surface, null, null) ?: error("Virtual display non disponibile")
         rec.start()
         started = true
+        startedAt = SystemClock.elapsedRealtime()
         running = true
+        refreshTile()
     }
     private fun finishRecording() {
         if (stopping) return
@@ -105,8 +111,13 @@ class RecordingService : Service() {
         }
         temporary = null
         running = false
+        startedAt = 0L
+        refreshTile()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+    private fun refreshTile() {
+        TileService.requestListeningState(this, ComponentName(this, RecorderTileService::class.java))
     }
     override fun onDestroy() { finishRecording(); super.onDestroy() }
 }
