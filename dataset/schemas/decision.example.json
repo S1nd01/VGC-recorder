@@ -1,0 +1,57 @@
+{
+  "example_only": true,
+  "game_id": "synthetic:series-1:1",
+  "turn": 1,
+  "side": "A",
+  "decision_timestamp_ms": 1200,
+  "state_timestamp_ms": 1000,
+  "pre_action_state": {
+    "own_active": [
+      {
+        "slot": 1,
+        "species": null,
+        "hp_percent": null
+      },
+      {
+        "slot": 2,
+        "species": null,
+        "hp_percent": null
+      }
+    ],
+    "opponent_active": [
+      {
+        "slot": 1,
+        "species": null,
+        "hp_percent": null
+      },
+      {
+        "slot": 2,
+        "species": null,
+        "hp_percent": null
+      }
+    ],
+    "weather": null,
+    "terrain": null,
+    "tailwind_turns": null,
+    "trick_room_turns": null,
+    "legal_actions": null
+  },
+  "actions": [
+    {
+      "slot": 1,
+      "kind": "move",
+      "move": "Protect",
+      "target_slot": null,
+      "evidence_event_id": null
+    },
+    {
+      "slot": 2,
+      "kind": "unknown",
+      "move": null,
+      "target_slot": null,
+      "evidence_event_id": null
+    }
+  ],
+  "reviewed": false,
+  "eligible_for_training": false
+}

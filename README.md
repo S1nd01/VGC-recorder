@@ -44,3 +44,6 @@ Temi nativi automatici Poké Ball (chiaro) e Ultra Ball (scuro), secondo imposta
 
 ## Dataset 0.7.1 (PC)
 Catalogo iniziale tornei Champions e validatore offline in [dataset](dataset/README.md). Nessun video o esempio di training acquisito; autorizzazioni da verificare. La versione Android resta 0.7.0-alpha.
+
+## Dataset 0.7.2 (PC)
+Builder offline per registri autorizzati e segmenti annotati, con controlli ID, intervalli, HP e mapping dei lati; JSONL intermedio, nessuna etichetta ML automatica. Consultare dataset/README.md. Android resta 0.7.0-alpha.
