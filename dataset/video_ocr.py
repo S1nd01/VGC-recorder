@@ -83,6 +83,7 @@ def extract(video,entry,offset,step,regions,lang):
     parser=Parser();events=[];missed=0;frames=0
     with tempfile.TemporaryDirectory() as tmp:
         image=Path(tmp)/"frame.png"
+        cache={};ocr_calls=cache_hits=region_failures=0
         for ts in range(0,duration,step):
             lines=[];success=False
             for filt in filters:
@@ -90,16 +91,23 @@ def extract(video,entry,offset,step,regions,lang):
                     image.unlink(missing_ok=True)
                     run(["ffmpeg","-nostdin","-loglevel","error","-ss",f"{(start+ts)/1000:.3f}","-i",str(video),
                          "-frames:v","1","-vf",filt,"-y",str(image)])
-                    if not image.is_file():continue
-                    txt=run(["tesseract",str(image),"stdout","-l",lang,"--psm","6"],30).stdout.decode("utf-8",errors="replace")
+                    if not image.is_file():region_failures+=1;continue
+                    fingerprint=hashlib.sha256(image.read_bytes()).digest()
+                    previous=cache.get(filt)
+                    if previous is not None and previous[0]==fingerprint:
+                        txt=previous[1];cache_hits+=1
+                    else:
+                        ocr_calls+=1
+                        txt=run(["tesseract",str(image),"stdout","-l",lang,"--psm","6"],30).stdout.decode("utf-8",errors="replace")
+                        cache[filt]=(fingerprint,txt)
                     lines.extend(txt.splitlines());success=True
-                except (subprocess.CalledProcessError,subprocess.TimeoutExpired):continue
+                except (subprocess.CalledProcessError,subprocess.TimeoutExpired):region_failures+=1;continue
             if success:frames+=1;events.extend(parser.ingest(ts,lines))
             else:missed+=1
             if (frames+missed)%20==0:print(f"{ts}/{duration} ms",flush=True)
     require(frames>0,"no readable frames; check tools, video and language pack")
     return {"schema_version":2,"platform":"Pokemon Champions","duration_ms":duration,"sample_interval_ms":step,
-            "frames_processed":frames,"frames_missing":missed,"status":"needs_review","events":events,
+            "frames_processed":frames,"frames_missing":missed,"ocr_calls":ocr_calls,"ocr_cache_hits":cache_hits,"region_failures":region_failures,"status":"needs_review","events":events,
             "ocr_engine":"tesseract","regions":regions,"source_id":entry["source_id"],"segment_start_ms":entry["start_ms"]}
 def main():
     p=argparse.ArgumentParser(description=__doc__)
