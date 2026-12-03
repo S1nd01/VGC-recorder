@@ -89,6 +89,12 @@ class AnalysisActivity : Activity() {
                 putExtra(Intent.EXTRA_TITLE, file.name)
             }, 91)
         }
+        button("Esporta pacchetto PC (ZIP)") {
+            if(RecordingService.running||RecordingService.starting){Toast.makeText(this,"Termina la registrazione",Toast.LENGTH_SHORT).show();return@button}
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
+                addCategory(Intent.CATEGORY_OPENABLE);type="application/zip";putExtra(Intent.EXTRA_TITLE,name.removeSuffix(".mp4")+".zip")
+            },94)
+        }
         text("${events.length()} eventi candidati · ${report.optInt("frames_processed")} frame analizzati", 16f)
         button("Filtra eventi") { EventFilterUi.show(this,events,eventFilter) { eventFilter=it;render() } }
         if(eventFilter!=EventFilter())button("Azzera filtri"){eventFilter=EventFilter();render()}
@@ -126,6 +132,20 @@ class AnalysisActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode==94&&resultCode==RESULT_OK){
+            val uri=data?.data?:return
+            val app=applicationContext
+            val match=name
+            Thread {
+                val outcome=runCatching {
+                    requireNotNull(app.contentResolver.openOutputStream(uri)).use{MatchBundle.write(app,match,it)}
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post{
+                    Toast.makeText(app,if(outcome.isSuccess)"Pacchetto esportato: verifica sul PC" else "Esportazione fallita: "+(outcome.exceptionOrNull()?.message?:"errore"),Toast.LENGTH_LONG).show()
+                }
+            }.start()
+            return
+        }
         if (requestCode != 91 || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         val success = runCatching {

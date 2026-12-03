@@ -1,0 +1,12 @@
+[
+  {
+    "subject": "Example Garchomp",
+    "attribute": "speed_range",
+    "value": [
+      100,
+      150
+    ],
+    "provenance": "conditional_calculation",
+    "evidence": "EXAMPLE ONLY - replace with actual evidence; not a real observation"
+  }
+]

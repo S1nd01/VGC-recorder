@@ -41,3 +41,7 @@
 - 1.0.0 stable recorder: blocked until exact APK device tests and signing/approval. Competitive ML remains experimental until real data and evaluation.
 
 - 1.0.0-rc2: filtri combinati in registro e replay su feedback del collaudo RC1; turn recognition remains open.
+
+## 2.x Data Manager
+- 2.0.0-alpha1: portable match bundle, verified SQLite archive, manual facts, observations export, backup.
+- Next: verified PC receipt, delete only video while retaining report, storage dashboard, paired local transfer, validated personal predecision annotations and training. Keep recorder unchanged. No stable 1.0 tag yet.

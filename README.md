@@ -68,3 +68,6 @@ MP4 export, explicit reanalysis confirmation, transactional model replacement, c
 
 ## 1.0.0-rc2 — filtri eventi
 Registro e replay: filtri combinabili per tipo, turno specifico/ignoto, stato di verifica e lato; conteggio dei risultati e reset. Replay inizialmente mostra tutta la timeline. Filtri di sola visualizzazione, non cambiano JSON o report. Turni non rilevati restano ignoti; assegnazione manuale disponibile. Feedback RC1: una partita registrata con successo, turni non riconosciuti. Collaudo RC2 ancora richiesto.
+
+## 2.0.0-alpha1 — VGC Data Manager
+First personal-match SQLite archive on PC, checksum-verified portable Android ZIP, indexed events and conditional damage scenarios, explicit provenance facts, JSONL observations and SQLite backup. See [Data Manager](data_manager/README.md). Manual transfer only; no automatic deletion or real ML training. RC2 recorder stable release remains unapproved.
