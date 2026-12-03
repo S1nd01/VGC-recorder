@@ -70,7 +70,7 @@ def crop_filter(region):
     return f"crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},scale=1600:-2,format=gray"
 def run(cmd,timeout=60):
     return subprocess.run(cmd,check=True,capture_output=True,timeout=timeout)
-def extract(video,entry,offset,step,regions,lang):
+def extract(video,entry,offset,step,regions,lang,frame_observer=None):
     require(integer(offset) and offset>=0 and integer(step) and 500<=step<=5000,"invalid offset/step")
     start=entry["start_ms"]-offset;duration=entry["end_ms"]-entry["start_ms"]
     require(start>=0 and 0<duration<=3600000,"segment outside supported range")
@@ -102,6 +102,7 @@ def extract(video,entry,offset,step,regions,lang):
                         cache[filt]=(fingerprint,txt)
                     lines.extend(txt.splitlines());success=True
                 except (subprocess.CalledProcessError,subprocess.TimeoutExpired):region_failures+=1;continue
+            if frame_observer is not None:frame_observer(ts,lines if success else None)
             if success:frames+=1;events.extend(parser.ingest(ts,lines))
             else:missed+=1
             if (frames+missed)%20==0:print(f"{ts}/{duration} ms",flush=True)

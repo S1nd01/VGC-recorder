@@ -18,7 +18,7 @@ def train(rows,reg,patch,val,test,epochs=15):
     net,loss=neural_policy.fit(tr,epochs)
     neural={"schema_version":1,"kind":"champions_personal_mlp","source_kind":"personal","scope":{"regulation":reg,"game_version":patch},
             "dataset_sha256":hashlib.sha256(raw).hexdigest(),"training_rows":len(tr),"split_unit":"recording_session",
-            "train_sessions":sorted({r["session_id"] for r in tr}),"validation_sessions":val,"test_sessions":test,
+            "train_sessions":sorted({r["session_id"] for r in tr}),"validation_sessions":[v.removeprefix("personal-") for v in val],"test_sessions":[v.removeprefix("personal-") for v in test],
             "architecture":{"hashed_features":neural_policy.D,"hidden":neural_policy.H,"activation":"tanh"},
             "parameters":net,"training_loss":loss,"metrics":{"validation":neural_policy.evaluate(net,va),"test":neural_policy.evaluate(net,te)},
             "note":"Experimental PC-only imitation model; not win probabilities or expert coaching."}

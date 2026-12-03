@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "regions": [
+    [
+      0,
+      0,
+      1,
+      1
+    ]
+  ],
+  "stable_frames": 2,
+  "phase_markers": {
+    "selection": [
+      "REPLACE WITH EXACT OBSERVED SELECTION SCREEN LINE"
+    ],
+    "execution": [
+      "REPLACE WITH EXACT OBSERVED EXECUTION SCREEN LINE"
+    ]
+  }
+}

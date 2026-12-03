@@ -33,3 +33,8 @@ Outputs must be new files. No data are committed to Git. Backup destination may 
 - Distribute empirical model:
     python data_manager/model_package.py --model data_manager/local/run-01/policy.json --rows data_manager/local/run-01/rows.jsonl --output data_manager/local/model-package.json
   Copy JSON to phone; ML Coach -> Importa modello o pacchetto JSON. Verifies SHA-256 and hierarchy; keeps prior model on failure. Hash is not signature, metrics are reproduced on declared data, not independent proof of accuracy. Use trusted own PC. Neural JSON cannot be imported yet.
+
+### Optional PC OCR and phase calibration (alpha8)
+Install FFmpeg/ffprobe and Tesseract separately, with the appropriate language packs. Copy phase_profile.example.json into local, replace placeholders with exact lines observed in actual Champions selection and execution screens, calibrate regions and remove example_only. Run before deletion:
+    python data_manager/personal_ocr.py "C:\path\match.zip" --profile data_manager/local/phase.json --output data_manager/local/pc-ocr.json --authorized
+The original ZIP is verified; a temporary video is extracted under local, checked again and removed on normal completion. Only OCR candidates are output; stable exact phase markers produce separate phase_candidates, with turn:null. The database and original report are unchanged. Real FFmpeg/Tesseract/phase accuracy must be tested. Preserve annotations, source evidence and independent backups before issuing retention receipt; database backup alone does not include external annotation files. Do not delete videos needed for further review.
