@@ -13,6 +13,9 @@
         <activity android:name=".DamageActivity" android:exported="false" />
         <activity android:name=".ReplayActivity" android:exported="false" />
         <activity android:name=".AnalysisActivity" android:exported="false" />
+        <activity android:name=".WidgetCaptureConsentActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity="io.github.vgcbattle.widgetcapture"
+            android:launchMode="singleTop" android:theme="@style/WidgetCaptureConsentTheme" />
         <activity android:name=".CaptureConsentActivity" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:theme="@android:style/Theme.Material.NoActionBar" />
         <service android:name=".OverlayService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User enabled movable screen recording controls" />

@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.9.0-beta
+## Android 0.9.1-beta
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -56,3 +56,6 @@ GUI locale per video autorizzati, segmenti, eventi, team sheet e decisioni valid
 
 ## 0.9.0-beta
 Technical beta: offline video OCR via FFmpeg/Tesseract, calibrated text regions, reopen saved games, workspace audit/export, reproducible model metrics, persistent local Android model. No real tournament model, species image classifier or full simulator included. See dataset/README.md; real-data and device acceptance remain open.
+
+## 0.9.1 — Widget direct capture
+Toccare REC dal gioco: su Android 14+ il widget richiede il display predefinito tramite MediaProjectionConfig, senza aprire l'archivio. Una activity traslucida separata chiede il consenso e si chiude; il servizio in primo piano avvia la cattura dopo un breve intervallo. Android 10–13 usa il consenso standard. Il consenso è sempre necessario; il produttore può mantenere il selettore. La cattura intera include notifiche, widget e altre app: interrompere prima di visualizzare dati privati. Cattura singola app ancora disponibile dal percorso normale, se supportata. Rotazione durante la sessione, OEM e ritorno effettivo al gioco da verificare su dispositivo.

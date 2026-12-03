@@ -25,7 +25,7 @@ class OverlayService : Service() {
             if (!Settings.canDrawOverlays(this@OverlayService)) { stopSelf(); return }
             val active = RecordingService.running
             val elapsed = if (active) (SystemClock.elapsedRealtime() - RecordingService.startedAt) / 1000 else 0
-            control?.text = if (active) String.format(Locale.ROOT, "■ %02d:%02d", elapsed / 60, elapsed % 60) else "● REC"
+            control?.text = if (active) String.format(Locale.ROOT, "■ %02d:%02d", elapsed / 60, elapsed % 60) else if (RecordingService.starting) "Avvio…" else "● REC"
             control?.setTextColor(if (active) 0xFFFF7777.toInt() else Color.WHITE)
             handler.postDelayed(this, 500)
         }
@@ -87,15 +87,15 @@ class OverlayService : Service() {
             text = "● REC"; textSize = 14f; setTextColor(Color.WHITE)
             gravity = Gravity.CENTER; minHeight = dp(48); minWidth = dp(92)
             setPadding(dp(12), 0, dp(12), 0)
-            contentDescription = "Avvia o termina registrazione. Trascina per spostare."
+            contentDescription = "Registra lo schermo corrente dopo il consenso Android, o termina. Trascina per spostare."
             isClickable = true
             setOnClickListener {
                 if (RecordingService.running) {
                     startService(Intent(this@OverlayService, RecordingService::class.java).setAction(RecordingService.STOP))
-                } else {
+                } else if (!RecordingService.starting) {
                     try {
-                        startActivity(Intent(this@OverlayService, CaptureConsentActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        startActivity(Intent(this@OverlayService, WidgetCaptureConsentActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
                     } catch (e: Exception) {
                         Toast.makeText(this@OverlayService, "Usa il pulsante rapido o apri VGC Recorder.", Toast.LENGTH_LONG).show()
                     }

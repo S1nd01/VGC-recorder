@@ -43,3 +43,9 @@
 - Controllare turni assegnati solo agli eventi ignoti non confermati nell'intervallo, specie manuali e invalidazione scenari modificati.
 - Verificare modulo danni, JSON avanzato e range contro Smogon; coach non produce indicazioni su eventi non confermati, ignoti o senza lato. Non attribuisce successo delle mosse.
 - Verificare aggiornamento senza perdita registrazioni e nuova analisi su video esportato. Calibrare coordinate HUD e misurare precisione/recall.
+
+## v0.9.1 — widget direct capture
+- Abilitare widget, aprire Champions landscape, premere REC: solo consenso Android, nessun archivio VGC; confermare e verificare ritorno automatico al gioco e video dell'intero display. Testare anche portrait senza rotazione forzata dal widget.
+- Annullare consenso: nessun MP4, nessuna registrazione. Ripetere due sessioni, nessun riuso token. Doppio tap rapido non deve creare due registrazioni.
+- Verificare stop da widget, tile, app, notifica e sistema; stop durante avvio annulla il task. Nascondere il widget non arresta la registrazione. Testare la cattura singola app da app principale su Android 14+.
+- Verificare primi fotogrammi, orientamento, codec, notifica visibile, eventuale selettore OEM e schermate protette. Nessuna cattura automatica al solo avvio del widget.

@@ -28,3 +28,5 @@
 - 0.8.5–6: training remains available, exact dataset hash and held-out reproducibility checks; real training pending.
 - 0.8.7: persistent Android model; manual predecision state still required.
 - 0.9.0-beta: technical beta, not release acceptance; no real learned model yet.
+
+- 0.9.1: widget direct display capture with mandatory fresh system consent; device verification pending.

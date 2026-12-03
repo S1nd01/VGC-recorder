@@ -23,6 +23,9 @@ class RecordingService : Service() {
     companion object {
         const val START = "vgc.START"
         const val STOP = "vgc.STOP"
+        const val EXTRA_WIDGET_CAPTURE = "widget_capture"
+        @Volatile var starting = false
+            private set
         @Volatile var running = false
             private set
         @Volatile var startedAt = 0L
@@ -34,6 +37,7 @@ class RecordingService : Service() {
     private var temporary: File? = null
     private var started = false
     private var stopping = false
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val callback = object : MediaProjection.Callback() {
         override fun onStop() { finishRecording() }
     }
@@ -41,12 +45,18 @@ class RecordingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             STOP -> finishRecording()
-            START -> if (!running && !stopping) {
+            START -> if (!running && !starting && !stopping) {
+                starting = true
                 try {
                     startForeground(1, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
                     @Suppress("DEPRECATION") val token = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra("data", Intent::class.java) else intent.getParcelableExtra<Intent>("data")
                     requireNotNull(token)
-                    begin(intent.getIntExtra("resultCode", Activity.RESULT_CANCELED), token)
+                    val code = intent.getIntExtra("resultCode", Activity.RESULT_CANCELED)
+                    if (intent.getBooleanExtra(EXTRA_WIDGET_CAPTURE, false)) {
+                        // Allow the consent activity to close before sampling the display orientation.
+                        // The service is already in foreground and STOP can cancel this pending start.
+                        mainHandler.postDelayed({ if (!stopping) startCapture(code, token) }, 350L)
+                    } else startCapture(code, token)
                 } catch (e: Exception) {
                     Toast.makeText(this, "Acquisizione non riuscita: ${e.message}", Toast.LENGTH_LONG).show()
                     finishRecording()
@@ -55,6 +65,15 @@ class RecordingService : Service() {
             else -> stopSelf()
         }
         return START_NOT_STICKY
+    }
+    private fun startCapture(code: Int, token: Intent) {
+        try {
+            begin(code, token)
+            starting = false
+        } catch (e: Exception) {
+            Toast.makeText(this, "Acquisizione non riuscita: ${e.message}", Toast.LENGTH_LONG).show()
+            finishRecording()
+        }
     }
     private fun notification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
@@ -99,6 +118,8 @@ class RecordingService : Service() {
     private fun finishRecording() {
         if (stopping) return
         stopping = true
+        mainHandler.removeCallbacksAndMessages(null)
+        starting = false
         val valid = started && runCatching { recorder?.stop() }.isSuccess
         started = false
         runCatching { display?.release() }; display = null
