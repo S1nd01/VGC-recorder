@@ -61,3 +61,6 @@
 - Cancel reanalysis with a reviewed register and verify original JSON unchanged; confirm replacement only after export.
 - Invalid model import must preserve the previous model both immediately and after reopening; consistent hierarchy counts required. Edit register after batch review and verify stale export refused.
 - Re-run all recorder acceptance tests with the exact candidate APK and record evidence in docs/release_acceptance.example.json copy. Stable release not yet approved.
+
+## 1.0.0-rc2
+- Registro e replay: filtro mosse, KO, switch, HP e indicatori TURN; combinare con turno specifico, ignoto, lato e verifica. Azzerare; verificare conteggi e stato vuoto. Ripetere su registro senza alcun turno riconosciuto. Modificare un evento filtrato e verificare che sia modificato l'evento originale, non la posizione nella lista filtrata. Verificare che JSON completo non cambi applicando filtri; navigazione e seek per turno, rotazione e ripristino filtri.

@@ -65,3 +65,6 @@ OCR benchmark against complete reviewed gold, bounded per-region OCR cache, cali
 
 ## 1.0.0-rc1 — release candidate
 MP4 export, explicit reanalysis confirmation, transactional model replacement, consistent hierarchical count validation, stale batch export checks, APK checksum and device acceptance gate. No stable tag yet; see [release procedure](docs/RELEASE.md). Recorder/widget unchanged. OCR and ML remain experimental, no trained tournament model shipped.
+
+## 1.0.0-rc2 — filtri eventi
+Registro e replay: filtri combinabili per tipo, turno specifico/ignoto, stato di verifica e lato; conteggio dei risultati e reset. Replay inizialmente mostra tutta la timeline. Filtri di sola visualizzazione, non cambiano JSON o report. Turni non rilevati restano ignoti; assegnazione manuale disponibile. Feedback RC1: una partita registrata con successo, turni non riconosciuti. Collaudo RC2 ancora richiesto.

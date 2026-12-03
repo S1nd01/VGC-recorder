@@ -39,3 +39,5 @@
 
 - 0.9.9 / 1.0.0-rc1: release hardening, backup/export, consistency checks, reproducible artifact and acceptance checklist.
 - 1.0.0 stable recorder: blocked until exact APK device tests and signing/approval. Competitive ML remains experimental until real data and evaluation.
+
+- 1.0.0-rc2: filtri combinati in registro e replay su feedback del collaudo RC1; turn recognition remains open.

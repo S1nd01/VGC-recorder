@@ -17,6 +17,7 @@ class AnalysisActivity : Activity() {
     private lateinit var manager: WorkManager
     private lateinit var live: androidx.lifecycle.LiveData<List<WorkInfo>>
     private var info: WorkInfo? = null
+    private var eventFilter = EventFilter()
     private val observer = Observer<List<WorkInfo>> { list ->
         info = list?.firstOrNull { !it.state.isFinished } ?: list?.lastOrNull()
         render()
@@ -24,12 +25,17 @@ class AnalysisActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eventFilter = EventFilterUi.restore(savedInstanceState)
         name = intent.getStringExtra("match") ?: ""
         if (!AnalysisWorker.validName(name)) { finish(); return }
         manager = WorkManager.getInstance(this)
         render()
         live = manager.getWorkInfosForUniqueWorkLiveData(AnalysisWorker.workName(name))
         live.observeForever(observer)
+    }
+
+    override fun onSaveInstanceState(outState:Bundle) {
+        EventFilterUi.save(outState,eventFilter);super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
@@ -84,20 +90,16 @@ class AnalysisActivity : Activity() {
             }, 91)
         }
         text("${events.length()} eventi candidati · ${report.optInt("frames_processed")} frame analizzati", 16f)
+        button("Filtra eventi") { EventFilterUi.show(this,events,eventFilter) { eventFilter=it;render() } }
+        if(eventFilter!=EventFilter())button("Azzera filtri"){eventFilter=EventFilter();render()}
+        val visible=EventFilterUi.rows(events).filter{EventFilterUi.matches(eventFilter,it.second)}
+        text(EventFilterUi.summary(eventFilter)+" · "+visible.size+"/"+events.length()+" eventi",14f)
         if (events.length() == 0) text("Nessun evento riconosciuto. Non significa che il match fosse privo di azioni.", 16f)
+        else if(visible.isEmpty())text("Nessun evento corrisponde ai filtri.",16f)
         var previousTurn = ""
-        for (i in 0 until events.length()) {
-            val e = events.optJSONObject(i) ?: continue
-            val turn = if (e.isNull("turn")) "?" else e.optInt("turn").toString()
-            if (turn != previousTurn) { text("Turno $turn", 20f); previousTurn = turn }
-            val seconds = e.optLong("timestamp_ms") / 1000
-            val time = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
-            val label = when (e.optString("type")) {
-                "SWITCH_IN" -> "↓ SWITCH IN"
-                "SWITCH_OUT" -> "↑ SWITCH OUT"
-                "FAINT" -> "✕ KO"
-                else -> e.optString("type")
-            }
+        for ((_,e) in visible) {
+            val turn = EventFilterUi.turn(e)?.toString() ?: "?"
+            if (turn != previousTurn) { text(if(turn=="?")"Turno non riconosciuto" else "Turno $turn", 20f); previousTurn = turn }
             VgcUi.event(this,root,e.optString("type"),e.optLong("timestamp_ms"),e.optString("evidence"),e.optBoolean("review_required",true)) {
                 AlertDialog.Builder(this).setTitle("Evento da verificare")
                     .setMessage("Turno: $turn (${e.optString("turn_source")})\n${e.optString("evidence")}")

@@ -1,5 +1,5 @@
 # 1.0 release candidate
-Version: 1.0.0-rc1. Internal debug APK, not a signed stable distribution.
+Version: 1.0.0-rc2. Internal debug APK, not a signed stable distribution.
 
 ## Scope of the first stable release
 Stable recorder scope: user-consented capture, widget/tile, local archive, playback, export and manually reviewed post-match reports. Damage scenarios are conditional on user-supplied sets. OCR and ML/vision features remain experimental; no actual trained tournament model included. No live coaching. The broader competitive AI is not a stable release target until real evaluation exists.
@@ -11,7 +11,7 @@ Stable recorder scope: user-consented capture, widget/tile, local archive, playb
 4. Save the filled checklist locally (not to Git), for example dataset/annotations/local/release-acceptance.json. From the repository root in PowerShell:
     python scripts/check_release.py --acceptance dataset/annotations/local/release-acceptance.json --commit (git rev-parse HEAD) --apk app/build/outputs/apk/debug/app-debug.apk
    This validates declared acceptance, not independent proof of device testing.
-5. For stable 1.0.0, bump version from rc1 to 1.0.0, select a release signing process with the owner, build, re-run acceptance on the final APK, and publish only after approval. No stable tag or public package before then.
+5. For stable 1.0.0, bump version from rc2 to 1.0.0, select a release signing process with the owner, build, re-run acceptance on the final APK, and publish only after approval. No stable tag or public package before then.
 
 ## Remaining AI gates
 Actual authorized annotated games, OCR/vision metrics on real gold data, same-patch training and independent tournament evaluation, Android model/pack acceptance. Never infer training labels from execution alone. No synthetic results reported as competitive accuracy.

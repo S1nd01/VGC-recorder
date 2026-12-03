@@ -6,8 +6,8 @@ android {
         applicationId = "io.github.vgcbattle"
         minSdk = 29
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.0.0-rc1"
+        versionCode = 17
+        versionName = "1.0.0-rc2"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }

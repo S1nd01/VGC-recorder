@@ -16,13 +16,15 @@ class ReplayActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var video: VideoView
     private lateinit var timeline: LinearLayout
-    private var cursor = 0
     private var prepared = false
     private var pendingSeek = 0
-    private var filter = "ALL"
+    private var filter = EventFilter()
+    private lateinit var filterButton: Button
     private val events get() = report.getJSONArray("events")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        filter=EventFilterUi.restore(savedInstanceState)
+        pendingSeek=savedInstanceState?.getInt("pendingSeek")?:0
         name = intent.getStringExtra("match") ?: ""
         if (!AnalysisWorker.validName(name)) { finish(); return }
         report = runCatching { JSONObject(AnalysisWorker.reportFile(this, name).readText()) }.getOrElse { finish(); return }
@@ -39,26 +41,31 @@ class ReplayActivity : Activity() {
         addButton(nav, "Turno →") { move(1) }
         addButton(root, "Aggiungi evento") { edit(null) }
         addButton(root, "Assegna turno per intervallo") { assignTurn() }
-        val select = Spinner(this)
-        val filters = arrayOf("ALL", "SWITCH", "FAINT", "MOVE", "HP_OBSERVATION")
-        val filterLabels = arrayOf("Tutti gli eventi", "Switch", "KO", "Mosse", "HP")
-        select.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, filterLabels)
-        root.addView(select)
+        val filterRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+        root.addView(filterRow)
+        filterButton=VgcUi.button(this,"Filtra eventi"){EventFilterUi.show(this,events,filter){filter=it;render()}}
+        filterRow.addView(filterButton,LinearLayout.LayoutParams(0,-2,1f))
+        addButton(filterRow,"Azzera"){filter=EventFilter();render()}
         timeline = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(ScrollView(this).apply { addView(timeline) }, LinearLayout.LayoutParams(-1, 0, 1f))
-        select.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) { filter = filters[position]; render() }
-        }
         render()
     }
-    private fun key(e: JSONObject) = if (e.isNull("turn")) "?" else e.optInt("turn").toString()
-    private fun turns() = (0 until events.length()).map { key(events.getJSONObject(it)) }.distinct()
-    private fun move(delta: Int) {
-        cursor = (cursor + delta).coerceIn(0, (turns().size - 1).coerceAtLeast(0))
-        render()
-        val current = turns().getOrNull(cursor) ?: return
-        (0 until events.length()).map { events.getJSONObject(it) }.firstOrNull { key(it) == current }?.let { seek(it) }
+    override fun onSaveInstanceState(outState:Bundle){
+        EventFilterUi.save(outState,filter)
+        outState.putInt("pendingSeek",if(prepared)video.currentPosition else pendingSeek)
+        super.onSaveInstanceState(outState)
+    }
+    private fun key(e:JSONObject)=EventFilterUi.turn(e)?.toString()?:"UNKNOWN"
+    private fun move(delta:Int){
+        // Navigate only turns with recorded events; unknown is a separate group.
+        val rows=EventFilterUi.rows(events)
+        val groups=EventFilter.turns(rows.map{EventFilterUi.turn(it.second)}).map{it.first}
+            .filter{it!="ALL"&&rows.any{row->key(row.second)==it}}
+        if(groups.isEmpty())return
+        val current=groups.indexOf(filter.turn)
+        val index=if(current<0){if(delta>0)0 else groups.lastIndex}else (current+delta).coerceIn(0,groups.lastIndex)
+        filter=filter.copy(turn=groups[index]);render()
+        rows.firstOrNull{key(it.second)==filter.turn}?.let{seek(it.second)}
     }
     private fun seek(e: JSONObject) {
         pendingSeek = e.optLong("timestamp_ms").coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
@@ -66,28 +73,33 @@ class ReplayActivity : Activity() {
     }
     private fun render() {
         timeline.removeAllViews()
-        val t = turns().getOrNull(cursor.coerceAtMost((turns().size-1).coerceAtLeast(0)))
-        val active = mutableMapOf<String, MutableSet<String>>()
-        // Only reviewed, side-labelled events are used. This is partial known state, not inferred slots.
-        for (i in 0 until events.length()) {
-            val e = events.getJSONObject(i)
-            if (t != null && key(e) == t) break
-            if (e.optBoolean("review_required", true)) continue
-            val side = e.optString("side")
-            val mon = e.optString("pokemon", "")
-            if (side !in listOf("own","opponent") || mon.isBlank() || mon == "null") continue
-            val set = active.getOrPut(side) { mutableSetOf() }
-            when (e.optString("type")) { "SWITCH_IN" -> set.add(mon); "SWITCH_OUT", "FAINT" -> set.remove(mon) }
+        val rows=EventFilterUi.rows(events)
+        val visible=rows.filter{EventFilterUi.matches(filter,it.second)}
+        filterButton.text="Filtra ("+visible.size+"/"+rows.size+")"
+        VgcUi.add(this,timeline,VgcUi.label(this,EventFilterUi.summary(filter),18f))
+        if(filter.turn!="ALL"&&filter.turn!="UNKNOWN"){
+            val active=mutableMapOf<String,MutableSet<String>>()
+            // Partial reviewed state before the first event of the selected known turn.
+            for((_,e) in rows){
+                if(key(e)==filter.turn)break
+                if(e.optBoolean("review_required",true))continue
+                val side=e.optString("side");val mon=e.optString("pokemon","")
+                if(side !in listOf("own","opponent")||mon.isBlank()||mon=="null")continue
+                val set=active.getOrPut(side){mutableSetOf()}
+                when(e.optString("type")){"SWITCH_IN"->set.add(mon);"SWITCH_OUT","FAINT"->set.remove(mon)}
+            }
+            VgcUi.card(this,timeline).addView(VgcUi.label(this,"Attivi noti prima del turno: tuoi "+active["own"].orEmpty().joinToString().ifBlank{"?"}+" / avversari "+active["opponent"].orEmpty().joinToString().ifBlank{"?"},13f,true))
         }
-        VgcUi.add(this,timeline,VgcUi.label(this,if(t=="?") "Turno non riconosciuto" else "Turno ${t ?: "—"}",22f))
-        VgcUi.card(this,timeline).addView(VgcUi.label(this,"Attivi noti prima del turno: tuoi ${active["own"].orEmpty().joinToString().ifBlank { "?" }} / avversari ${active["opponent"].orEmpty().joinToString().ifBlank { "?" }}",13f,true))
-        for (i in 0 until events.length()) {
-            val e = events.getJSONObject(i)
-            if (key(e) != t) continue
-            val type = e.optString("type")
-            if (filter != "ALL" && !type.startsWith(filter)) continue
-            val status = if (e.optBoolean("review_required", true)) "?" else "✓"
-            val label = when(type) { "SWITCH_IN" -> "↓"; "SWITCH_OUT" -> "↑"; "FAINT" -> "✕ KO"; else -> type }
+        if(visible.isEmpty())VgcUi.add(this,timeline,VgcUi.label(this,"Nessun evento corrisponde ai filtri.",15f,true))
+        var previousTurn=""
+        for((i,e) in visible){
+            val current=key(e)
+            if(current!=previousTurn){
+                VgcUi.add(this,timeline,VgcUi.label(this,if(current=="UNKNOWN")"Turno non riconosciuto" else "Turno "+current,16f))
+                previousTurn=current
+            }
+            val type=e.optString("type")
+            val label=when(type){"SWITCH_IN"->"↓";"SWITCH_OUT"->"↑";"FAINT"->"✕ KO";else->type}
             val title = listOf("pokemon","move","species").map { if(e.isNull(it)) "" else e.optString(it) }.filter { it.isNotBlank() && it!="null" }.joinToString(" · ").ifBlank { e.optString("evidence",label) }
             val hpText=if(type=="HP_OBSERVATION"&&!e.isNull("hp_percent")) " · "+e.optInt("hp_percent")+"%"+(if(!e.isNull("hp_current")&&!e.isNull("hp_max")) " ("+e.optInt("hp_current")+"/"+e.optInt("hp_max")+")" else "") else ""
             VgcUi.event(this,timeline,type,e.optLong("timestamp_ms"),title+hpText,e.optBoolean("review_required",true)) {
@@ -184,7 +196,7 @@ class ReplayActivity : Activity() {
         return try {
             val output = atomic.startWrite()
             try { output.write(next.toString(2).toByteArray()); atomic.finishWrite(output) } catch(e: Exception) { atomic.failWrite(output); throw e }
-            report = next; cursor = cursor.coerceAtMost((turns().size-1).coerceAtLeast(0)); render(); true
+            report = next; render(); true
         } catch(e: Exception) { Toast.makeText(this,"Salvataggio non riuscito",Toast.LENGTH_LONG).show(); false }
     }
     private fun addButton(parent: LinearLayout, label: String, action: () -> Unit) { val btn=VgcUi.button(this,label,action=action); if(parent.orientation==LinearLayout.HORIZONTAL) parent.addView(btn,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(0,VgcUi.dp(this@ReplayActivity,6),VgcUi.dp(this@ReplayActivity,4),VgcUi.dp(this@ReplayActivity,6))}) else VgcUi.add(this,parent,btn) }
