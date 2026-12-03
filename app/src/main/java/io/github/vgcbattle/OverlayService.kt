@@ -90,9 +90,9 @@ class OverlayService : Service() {
             contentDescription = "Registra lo schermo corrente dopo il consenso Android, o termina. Trascina per spostare."
             isClickable = true
             setOnClickListener {
-                if (RecordingService.running) {
+                if (RecordingService.running || RecordingService.starting) {
                     startService(Intent(this@OverlayService, RecordingService::class.java).setAction(RecordingService.STOP))
-                } else if (!RecordingService.starting) {
+                } else {
                     try {
                         startActivity(Intent(this@OverlayService, WidgetCaptureConsentActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))

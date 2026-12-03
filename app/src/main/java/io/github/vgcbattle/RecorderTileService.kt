@@ -14,12 +14,13 @@ class RecorderTileService : TileService() {
         if (isLocked) { unlockAndRun { toggle() } } else toggle()
     }
 
+    // Android 10–13 require the Intent overload; API 34+ uses PendingIntent above its guard.
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     private fun toggle() {
-        if (RecordingService.running) {
+        if (RecordingService.running || RecordingService.starting) {
             startService(Intent(this, RecordingService::class.java).setAction(RecordingService.STOP))
             return
         }
-        if (RecordingService.starting) return
         val intent = Intent(this, CaptureConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(PendingIntent.getActivity(this, 40, intent,
@@ -33,8 +34,8 @@ class RecorderTileService : TileService() {
     private fun refresh() {
         qsTile?.apply {
             label = "VGC Recorder"
-            subtitle = if (RecordingService.running) "Termina match" else "Registra match"
-            state = if (RecordingService.running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            subtitle = if (RecordingService.running || RecordingService.starting) "Termina match" else "Registra match"
+            state = if (RecordingService.running || RecordingService.starting) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             updateTile()
         }
     }
