@@ -49,3 +49,9 @@
 - Annullare consenso: nessun MP4, nessuna registrazione. Ripetere due sessioni, nessun riuso token. Doppio tap rapido non deve creare due registrazioni.
 - Verificare stop da widget, tile, app, notifica e sistema; stop durante avvio annulla il task. Nascondere il widget non arresta la registrazione. Testare la cattura singola app da app principale su Android 14+.
 - Verificare primi fotogrammi, orientamento, codec, notifica visibile, eventuale selettore OEM e schermate protette. Nessuna cattura automatica al solo avvio del widget.
+
+## 0.9.8 beta
+- Confirm all 0.9.1 widget/recording flows unchanged and old APK data preserved.
+- Benchmark reviewed real gold labels, compare crop cache metrics on same clip, verify visual estimates against manual readings across layouts.
+- Verify no empty workspace can train; use independent same-patch tournaments and compare baseline metrics.
+- Import genuine model and matching review pack, confirm own side, compare top-3 to Python, export TXT. Reject altered report, wrong match, duplicate/ambiguous event, missing model, invalid legal action, large files, recording active. Test model removal and old manual review.

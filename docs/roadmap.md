@@ -30,3 +30,9 @@
 - 0.9.0-beta: technical beta, not release acceptance; no real learned model yet.
 
 - 0.9.1: widget direct display capture with mandatory fresh system consent; device verification pending.
+
+- 0.9.2: OCR gold benchmark and crop cache; real calibration pending.
+- 0.9.3: experimental PC color bar and template match, no trained visual classifier.
+- 0.9.4–0.9.6: workspace revalidation, same-patch split, baseline evaluation; no real rows/training yet.
+- 0.9.7: batch review of explicit verified predecision rows, bound to Android report; no live coaching.
+- 0.9.8-beta: regression and bounded processing; performance/device tests pending. Recorder unchanged from user-confirmed 0.9.1.

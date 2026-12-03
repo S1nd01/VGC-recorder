@@ -13,13 +13,15 @@ class MlReviewActivity:Activity() {
     private var minimum=5
     private lateinit var status:TextView
     private lateinit var result:TextView
+    private lateinit var match:String
+    private var batchText:String?=null
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        val match=intent.getStringExtra("match")?:""
-        if(!AnalysisWorker.validName(match)||RecordingService.running||!AnalysisWorker.reportFile(this,match).isFile) {finish();return}
+        match=intent.getStringExtra("match")?:""
+        if(!AnalysisWorker.validName(match)||(RecordingService.running || RecordingService.starting)||!AnalysisWorker.reportFile(this,match).isFile) {finish();return}
         val root=VgcUi.column(this)
         VgcUi.install(this,ScrollView(this).apply{addView(root);setFillViewport(true)})
-        VgcUi.add(this,root,VgcUi.label(this,"ML Coach · revisione manuale",24f))
+        VgcUi.add(this,root,VgcUi.label(this,"ML Coach · revisione post-partita",24f))
         VgcUi.add(this,root,VgcUi.label(this,"Solo post-partita. Nessun modello preaddestrato incluso. Le frequenze descrivono scelte osservate, non probabilità di vittoria.",14f,true))
         status=VgcUi.label(this,"Modello non caricato")
         VgcUi.add(this,root,status)
@@ -27,8 +29,20 @@ class MlReviewActivity:Activity() {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},51)
         })
         VgcUi.add(this,root,VgcUi.button(this,"Rimuovi modello locale") {
-            modelFile().delete();counts=null;status.text="Modello non caricato";result.text=""
+            android.util.AtomicFile(modelFile()).delete();counts=null;status.text="Modello non caricato";result.text="";batchText=null
         })
+        VgcUi.add(this,root,VgcUi.label(this,"Revisione automatica delle decisioni annotate",18f))
+        VgcUi.add(this,root,VgcUi.label(this,"Importa un pacchetto generato sul PC per lo stesso match. Non ricostruisce le azioni legali dal video.",14f,true))
+        VgcUi.add(this,root,VgcUi.button(this,"Importa pacchetto di revisione") {
+            if(counts==null){status.text="Importa prima un modello.";return@button}
+            if(RecordingService.running||RecordingService.starting)return@button
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},52)
+        })
+        VgcUi.add(this,root,VgcUi.button(this,"Esporta confronto TXT") {
+            if(batchText==null){status.text="Nessun confronto batch disponibile.";return@button}
+            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{type="text/plain";addCategory(Intent.CATEGORY_OPENABLE);putExtra(Intent.EXTRA_TITLE,match.removeSuffix(".mp4")+"-ml-review.txt")},53)
+        })
+        VgcUi.add(this,root,VgcUi.label(this,"Oppure confronta manualmente una decisione",18f))
         fun field(title:String,hint:String):EditText {
             VgcUi.add(this,root,VgcUi.label(this,title,13f))
             return EditText(this).apply{this.hint=hint;isSingleLine=true;VgcUi.add(this@MlReviewActivity,root,this)}
@@ -44,7 +58,7 @@ class MlReviewActivity:Activity() {
         val confirmed=CheckBox(this).apply{text="Ho verificato stato e azioni dal replay, prima della decisione";VgcUi.add(this@MlReviewActivity,root,this)}
         result=VgcUi.label(this,"")
         VgcUi.add(this,root,VgcUi.button(this,"Confronta scelte",primary=true) {
-            if(RecordingService.running){result.text="Termina la registrazione.";return@button}
+            if((RecordingService.running || RecordingService.starting)){result.text="Termina la registrazione.";return@button}
             val model=counts
             if(model==null||!confirmed.isChecked){result.text="Importa un modello e conferma i dati.";return@button}
             result.text=runCatching {
@@ -58,28 +72,76 @@ class MlReviewActivity:Activity() {
             }.getOrElse{"Dati non validi: "+(it.message?:"controllare i campi")}
         })
         VgcUi.add(this,root,result)
-        if(modelFile().isFile) runCatching { loadModel(modelFile().readBytes()) }.onFailure { status.text="Modello locale non valido; importane uno nuovo." }
+        if(modelFile().isFile) runCatching { require(modelFile().length()<=8_000_000);loadModel(modelFile().readBytes()) }.onFailure { status.text="Modello locale non valido; importane uno nuovo." }
     }
     private fun modelFile()=java.io.File(filesDir,"policy-model.json")
-    override fun onResume(){super.onResume();if(RecordingService.running)finish()}
+    override fun onResume(){super.onResume();if((RecordingService.running || RecordingService.starting))finish()}
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
         super.onActivityResult(requestCode,resultCode,data)
-        if(requestCode!=51||resultCode!=RESULT_OK)return
+        if(resultCode!=RESULT_OK||RecordingService.running||RecordingService.starting)return
         val uri=data?.data?:return
+        if(requestCode==53){
+            val text=batchText?:return
+            runCatching { requireNotNull(contentResolver.openOutputStream(uri)).use{it.write(text.toByteArray(Charsets.UTF_8))} }
+                .onSuccess{status.text="Confronto esportato"}.onFailure{status.text="Esportazione non riuscita"}
+            return
+        }
+        if(requestCode==52){
+            batchText=null
+            result.text=""
+            try {
+                val raw=readBounded(uri,2_000_000)
+                val reportFile=AnalysisWorker.reportFile(this,match)
+                require(reportFile.length()<=8_000_000)
+                val report=reportFile.readBytes()
+                val rows=BatchReviewPack.parse(raw,report,match)
+                android.app.AlertDialog.Builder(this).setTitle("Conferma revisione post-partita")
+                    .setMessage("Confermi che il pacchetto riguarda esattamente questo game e il tuo lato, con stati pre-azione e azioni legali verificati? La corrispondenza del registro non dimostra l'autenticità delle annotazioni.")
+                    .setNegativeButton("Annulla",null).setPositiveButton("Analizza"){_,_->
+                        if(!RecordingService.running&&!RecordingService.starting){
+                            result.text=runCatching {
+                                val model=requireNotNull(counts){"Modello non caricato"}
+                                val comparisons=BatchReviewEngine.review(model,rows,minimum)
+                                val text=buildString {
+                                    append("Revisione ML post-partita · ").append(match).append("\n")
+                                    append("Decisioni confrontabili: ").append(comparisons.count{it.ranking!=null}).append("/").append(comparisons.size).append("\n")
+                                    append("Frequenze osservate, non probabilità di vittoria. Possibile sovrapposizione con il training.\n")
+                                    for(c in comparisons){
+                                        append("\nT").append(c.decision.turn).append(" · slot ").append(c.decision.slot).append(" · ").append(c.decision.species).append("\n")
+                                        append("Scelta osservata: ").append(c.decision.chosen).append("\n")
+                                        val r=c.ranking
+                                        if(r==null)append("Evidenza insufficiente\n")
+                                        else {
+                                            append("Supporto: ").append(r.support).append(" · livello ").append(r.level+1).append("\n")
+                                            for(a in r.actions.take(3))append(a.action).append(" · ").append(String.format(Locale.ROOT,"%.1f%%",a.frequency*100)).append("\n")
+                                        }
+                                    }
+                                }
+                                batchText=text;text
+                            }.getOrElse{"Revisione rifiutata: "+(it.message?:"dati non validi")}
+                        }
+                    }.show()
+            } catch(e:Exception){result.text="Pacchetto rifiutato: "+(e.message?:"dati non validi")}
+            return
+        }
+        if(requestCode!=51)return
+        batchText=null
         counts=null
         result.text=""
         try {
-            val bytes=requireNotNull(contentResolver.openInputStream(uri)).use{stream->
-                val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
-                while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=8_000_000){"Modello troppo grande"};out.write(buffer,0,n)}
-                out.toByteArray()
-            }
+            val bytes=readBounded(uri,8_000_000)
             loadModel(bytes)
             val atomic=android.util.AtomicFile(modelFile())
             val out=atomic.startWrite()
             try { out.write(bytes);atomic.finishWrite(out) } catch(e:Exception) { atomic.failWrite(out);throw e }
         } catch(e:Exception){status.text="Importazione non riuscita: "+(e.message?:"formato non valido")}
     }
+    private fun readBounded(uri:android.net.Uri,limit:Int):ByteArray=
+        requireNotNull(contentResolver.openInputStream(uri)).use{stream->
+            val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
+            while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=limit){"File troppo grande"};out.write(buffer,0,n)}
+            out.toByteArray()
+        }
     private fun loadModel(bytes:ByteArray){
             require(bytes.size<=8_000_000)
             val model=JSONObject(bytes.toString(Charsets.UTF_8))

@@ -44,7 +44,7 @@ class ReportActivity : Activity() {
         exportText=null
         root=VgcUi.column(this)
         VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
-        line("Battle Report · v0.9",24f)
+        line("Battle Report · v0.9.8",24f)
         line(match,16f)
         val report=runCatching { JSONObject(AnalysisWorker.reportFile(this,match).readText()) }.getOrElse {
             line("Registro non disponibile o illeggibile. Avvia l'analisi dal match."); return
@@ -66,7 +66,7 @@ class ReportActivity : Activity() {
         var sectionCard: LinearLayout? = null
         fun section(title:String) { line(title,20f); sectionCard=VgcUi.card(this,root);out.append("\n").append(title).append("\n") }
         fun row(text:String) { (sectionCard ?: root).addView(VgcUi.label(this,text,14f));out.append(text).append("\n") }
-        out.append("VGC-recorder v0.9 — ").append(match).append("\n")
+        out.append("VGC-recorder v0.9.8 — ").append(match).append("\n")
         section("Qualità del registro")
         row("Eventi confermati: %d/%d; da verificare: %d".format(s.reviewed,s.total,s.total-s.reviewed))
         row("Eventi con turno ignoto: "+s.unknownTurn)

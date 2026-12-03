@@ -59,3 +59,6 @@ Technical beta: offline video OCR via FFmpeg/Tesseract, calibrated text regions,
 
 ## 0.9.1 — Widget direct capture
 Toccare REC dal gioco: su Android 14+ il widget richiede il display predefinito tramite MediaProjectionConfig, senza aprire l'archivio. Una activity traslucida separata chiede il consenso e si chiude; il servizio in primo piano avvia la cattura dopo un breve intervallo. Android 10–13 usa il consenso standard. Il consenso è sempre necessario; il produttore può mantenere il selettore. La cattura intera include notifiche, widget e altre app: interrompere prima di visualizzare dati privati. Cattura singola app ancora disponibile dal percorso normale, se supportata. Rotazione durante la sessione, OEM e ritorno effettivo al gioco da verificare su dispositivo.
+
+## 0.9.8-beta
+OCR benchmark against complete reviewed gold, bounded per-region OCR cache, calibrated experimental HP bar and template candidates on PC; workspace-backed same-patch training, uniform and patch-only baselines; Android batch review of imported verified move decisions linked by exact report hash. No real trained model, no automatic full-state reconstruction. Recorder/widget unchanged. See dataset/README.md.
