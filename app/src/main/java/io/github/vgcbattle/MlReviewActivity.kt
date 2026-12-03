@@ -26,7 +26,7 @@ class MlReviewActivity:Activity() {
         VgcUi.add(this,root,VgcUi.label(this,"Solo post-partita. Nessun modello preaddestrato incluso. Le frequenze descrivono scelte osservate, non probabilità di vittoria.",14f,true))
         status=VgcUi.label(this,"Modello non caricato")
         VgcUi.add(this,root,status)
-        VgcUi.add(this,root,VgcUi.button(this,"Importa modello JSON") {
+        VgcUi.add(this,root,VgcUi.button(this,"Importa modello o pacchetto JSON") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},51)
         })
         VgcUi.add(this,root,VgcUi.button(this,"Rimuovi modello locale") {
@@ -132,7 +132,8 @@ class MlReviewActivity:Activity() {
         batchText=null
         result.text=""
         try {
-            val bytes=readBounded(uri,8_000_000)
+            val imported=readBounded(uri,12_000_000)
+            val bytes=unwrapModel(imported)
             val validated=parseModel(bytes)
             val atomic=android.util.AtomicFile(modelFile())
             val out=atomic.startWrite()
@@ -146,6 +147,14 @@ class MlReviewActivity:Activity() {
             while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=limit){"File troppo grande"};out.write(buffer,0,n)}
             out.toByteArray()
         }
+    private fun unwrapModel(raw:ByteArray):ByteArray{
+        val obj=JSONObject(raw.toString(Charsets.UTF_8))
+        if(obj.optString("kind")!="vgc_model_package")return raw
+        require(obj.getInt("schema_version")==1)
+        val bytes=android.util.Base64.decode(obj.getString("model_base64"),android.util.Base64.DEFAULT)
+        require(bytes.size in 1..8_000_000&&BatchReviewPack.hash(bytes)==obj.getString("sha256")){"Checksum modello diverso"}
+        return bytes
+    }
     private data class LoadedModel(val counts:Map<String,Map<String,Int>>,val minimum:Int,val rows:Int)
     private fun reportUnchanged():Boolean = runCatching {
         val file=AnalysisWorker.reportFile(this,match)

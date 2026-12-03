@@ -17,7 +17,7 @@ class MainActivity : Activity() {
     private val requestNotifications = 102
     private var exportMatch: String? = null
     private var retentionMatch:String?=null
-    private var retentionBusy=false
+    companion object { @Volatile private var retentionBusy=false }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         exportMatch = savedInstanceState?.getString("exportMatch")
@@ -29,8 +29,9 @@ class MainActivity : Activity() {
         root = VgcUi.column(this)
         VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         VgcUi.add(this,root,VgcUi.label(this,"VGC Battle Analyzer",26f),2)
-        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  2.0.0 ALPHA1",13f,true))
+        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  2.0.0 ALPHA8",13f,true))
         VgcUi.add(this,root,VgcUi.label(this,if (RecordingService.running) "● Registrazione attiva" else if (RecordingService.starting) "Avvio registrazione…" else "Pronto per registrare",18f))
+        if(retentionBusy){VgcUi.add(this,root,VgcUi.label(this,"Verifica ricevuta in corso. Non chiudere l’app.",16f));button("Aggiorna"){render()};return}
         button("Avvia registrazione") {
             if (RecordingService.running || RecordingService.starting) { toast("Registrazione già attiva o in avvio"); return@button }
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -101,6 +102,7 @@ class MainActivity : Activity() {
                 .setMessage("Usa solo una ricevuta generata dal tuo PC dopo revisione e backup verificato. La ricevuta non è firmata. Il video non sarà più riproducibile; registro e scenari restano. Confermi?")
                 .setNegativeButton("Annulla",null).setPositiveButton("Verifica e rimuovi"){_,_->
                     retentionBusy=true
+                    render()
                     Thread{
                         val result=runCatching{
                             require(!RecordingService.running&&!RecordingService.starting)

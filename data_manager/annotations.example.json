@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "matches": [
+    {
+      "bundle_id": "REPLACE",
+      "session_id": "session-01",
+      "regulation": "m-c",
+      "game_version": "REPLACE",
+      "training_authorized": false,
+      "authorization_evidence": "",
+      "team_verified": false,
+      "team_evidence": "",
+      "team": [],
+      "decisions": [
+        {
+          "turn": 1,
+          "state_timestamp_ms": 0,
+          "decision_timestamp_ms": 1000,
+          "reviewed": false,
+          "player_view_verified": false,
+          "state_evidence": "",
+          "selection_evidence": "",
+          "own_active": [],
+          "opponent_active": [],
+          "actions": []
+        }
+      ]
+    }
+  ]
+}

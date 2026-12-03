@@ -64,3 +64,7 @@
 
 ## 1.0.0-rc2
 - Registro e replay: filtro mosse, KO, switch, HP e indicatori TURN; combinare con turno specifico, ignoto, lato e verifica. Azzerare; verificare conteggi e stato vuoto. Ripetere su registro senza alcun turno riconosciuto. Modificare un evento filtrato e verificare che sia modificato l'evento originale, non la posizione nella lista filtrata. Verificare che JSON completo non cambi applicando filtri; navigazione e seek per turno, rotazione e ripristino filtri.
+
+## 2.0 alpha8
+- Import actual phone ZIP via USB and trusted LAN; duplicate import, interrupted upload, bad token/hash; no automatic delete. Back up DB independently, issue exact receipt after review. Changed report/damage or wrong video must reject. Remove only MP4; open retained report, export JSON/TXT, no replay/reanalysis. Retain video until decision annotations and vision needs satisfied.
+- Test real personal annotation and holdout sessions; reject missing/unknown turns and repeated video revisions. Verify empirical model package, reject corrupted payload, preserve previous model. Neural model is PC-only. Device and performance acceptance pending.

@@ -71,3 +71,6 @@ Registro e replay: filtri combinabili per tipo, turno specifico/ignoto, stato di
 
 ## 2.0.0-alpha1 — VGC Data Manager
 First personal-match SQLite archive on PC, checksum-verified portable Android ZIP, indexed events and conditional damage scenarios, explicit provenance facts, JSONL observations and SQLite backup. See [Data Manager](data_manager/README.md). Manual transfer only; no automatic deletion or real ML training. RC2 recorder stable release remains unapproved.
+
+## 2.0.0-alpha8
+Retention receipt, report-only archive, manual one-shot LAN transfer, personal review candidates and validated predecision annotations, session-disjoint empirical training and experimental PC-only MLP, checksum-wrapped empirical model distribution. No real model trained or automatic turn reconstruction. See data_manager/README.md.

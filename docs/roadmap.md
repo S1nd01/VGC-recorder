@@ -45,3 +45,8 @@
 ## 2.x Data Manager
 - 2.0.0-alpha1: portable match bundle, verified SQLite archive, manual facts, observations export, backup.
 - Next: verified PC receipt, delete only video while retaining report, storage dashboard, paired local transfer, validated personal predecision annotations and training. Keep recorder unchanged. No stable 1.0 tag yet.
+
+- alpha2–3: verified local retention and one-shot browser LAN upload (plaintext trusted LAN only).
+- alpha4–5: grouped candidate events and strict personal predecision annotations; no automatic turn identification.
+- alpha6–7: same-patch session holdout, empirical and experimental PC-only MLP; no real training.
+- alpha8: checksum-wrapped empirical model import; neural deployment and real-data evaluation pending.
