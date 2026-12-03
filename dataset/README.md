@@ -39,3 +39,16 @@ Use local JSON files only. No tournament videos or team sheets are bundled. Auth
 - Android: Report post-partita -> Confronto ML (modello locale) -> Importa modello JSON. Enter verified predecision state and legal action list manually. Imported model stays in memory; no upload. No bundled model; no automatic replay-state reconstruction. Model provenance is not certified by Android.
 
 The policy is a frequency learner (empirical behavior cloning), not a neural network: patch/regulation + species + opponent pair + HP bucket, with two levels of backoff. Ranks only supplied legal actions with observed support >=5; frequencies normalized among observed legal choices, not success probability. Top-1/top-3 evaluation includes abstentions and reports coverage. No learned value network or complete simulator: ml/state_review.py describes visible HP only. The Android rules coach still functions without a model. Test fixtures are synthetic and never exported as a trained model.
+
+## 0.8.1 — Tournament Annotator (PC)
+Python 3.10+, browser locale. Nessuna libreria aggiuntiva. Dalla root:
+    python dataset/annotator.py --catalog dataset/sources/tournaments.json
+Il catalogo pubblico permette di consultare le fonti, ma blocca il salvataggio dei game. Per utilizzare una fonte realmente autorizzata, usare una copia locale del catalogo con permessi ed evidenze documentali verificati (non cambiare i flag senza un fondamento). Comando:
+    python dataset/annotator.py --catalog dataset/annotations/local/catalog.json
+Il server ascolta solo 127.0.0.1:8765; Ctrl+C lo chiude. Non espone file video: il browser riproduce il file scelto localmente, senza upload. Non scarica YouTube e non acquisisce VOD. Il video può essere una clip o un VOD autorizzato; indicare l'offset del file rispetto al VOD. I timestamp degli eventi sono relativi al game; start/end sono assoluti nel VOD.
+1. Selezionare fonte, serie, game, giocatori, patch, mapping; scegliere il file e segnare inizio/fine.
+2. Importare un registro Android oppure inserire/modificare eventi manualmente; usare il timestamp video. Salvare game. Gli ID evento derivano dall'ordine nel registro, non dall'ordine temporale.
+3. Inserire team sheet verificati, con fonte autorizzata.
+4. Annotare due selezioni volontarie verificabili, stato precedente e azioni legali. Se il VOD mostra soltanto l'esecuzione, non considerare automaticamente verificata la selezione. Il backend usa prepare_training; rifiuta decisioni incomplete.
+5. Il workspace produce manifest.json, reports/*.json, sheets.json e decisions.json, tutti sotto annotations/local. Per aggiornare eventi con decisioni già salvate occorre rimuovere prima le decisioni interessate. I file vecchi dei report sono conservati per evitare perdita in caso di interruzione. Usare i comandi build_dataset e prepare_training già documentati.
+Limiti: prima GUI manuale, nessun OCR diretto dei VOD, nessuna riapertura di bozze dal workspace nel browser (reimportare il report locale e reinserire metadati). Nessun dataset reale o modello prodotto da questa release. I permessi dichiarati sono controllati, non certificati. Android resta 0.8.0-alpha.

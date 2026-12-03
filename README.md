@@ -50,3 +50,6 @@ Builder offline per registri autorizzati e segmenti annotati, con controlli ID, 
 
 ## 0.8.0-alpha — ML pipeline
 Team sheet + decision validation, tournament-disjoint empirical policy training, conditional damage comparison and Android manual model import are implemented. No real training data or model bundled. Value network, joint-turn simulator, automatic state extraction and real validation are still pending. See dataset/README.md.
+
+## Dataset 0.8.1 — Tournament Annotator
+GUI locale per video autorizzati, segmenti, eventi, team sheet e decisioni validate. Avvio: `python dataset/annotator.py --catalog dataset/sources/tournaments.json`. Vedere dataset/README.md. Android resta 0.8.0-alpha; nessun dato reale importato.

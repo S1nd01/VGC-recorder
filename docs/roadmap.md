@@ -19,3 +19,5 @@
 - 0.7.7: independent conditional damage comparison; full simulation pending.
 - 0.7.8: Android manual JSON model import.
 - 0.8.0-alpha: integrated pipeline scaffold; no trained real model; gates: authorized annotated tournaments, held-out metrics, Android build and device validation.
+
+- 0.8.1: annotatore locale, sincronizzazione video, import JSON, team sheet e validazione delle decisioni. Pilota LAIC subordinato a permessi e annotazione reale.

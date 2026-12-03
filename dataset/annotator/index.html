@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VGC · Tournament Annotator</title>
+<style>
+:root{color-scheme:dark;--bg:#101217;--panel:#1c2029;--ink:#f5f7fa;--muted:#b4bdca;--accent:#f6c445;--border:#39414f}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--ink:#20242b;--muted:#56606e;--accent:#c91e2b;--border:#d8dde5}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui}header,main{max-width:1450px;margin:auto;padding:20px}header{border-bottom:1px solid var(--border)}h1{font-size:26px;margin:0}h2{font-size:19px}p,small{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{display:block;color:var(--muted);font-size:13px}input,textarea,select,button{font:inherit;border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}input:not([type=checkbox]),textarea,select{width:100%;margin-top:4px}textarea{min-height:75px}button{cursor:pointer;min-height:44px;margin:5px 5px 5px 0}button.primary{background:var(--accent);color:var(--bg);font-weight:bold}video{width:100%;max-height:380px;background:#000}.events{max-height:360px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px;text-align:left;border-bottom:1px solid var(--border)}#message{white-space:pre-wrap;overflow-wrap:anywhere;position:sticky;top:0;background:var(--panel);padding:10px;border:1px solid var(--border);z-index:1}code{overflow-wrap:anywhere}.sub{color:var(--accent)}@media(max-width:850px){.layout{grid-template-columns:1fr}}
+</style>
+<header><div class="sub">CHAMPIONS · DATASET LAB 0.8.1</div><h1>Tournament Annotator</h1><p>Video locale autorizzato · Annotazione assistita · Nessuna acquisizione da YouTube</p></header>
+<main><div id="message" role="status">Avvio…</div><div class="layout"><div>
+<section class="card"><h2>1. Fonte e segmento</h2><div class="grid">
+<label>Torneo<select id="tournament"></select></label><label>Fonte VOD<select id="source"></select></label>
+<label>Serie ID<input id="series" placeholder="masters-final"></label><label>Numero game<input id="game" type="number" min="1" value="1"></label>
+<label>Giocatore A (ID)<input id="playerA"></label><label>Giocatore B (ID)<input id="playerB"></label>
+<label>Inizio nel VOD (ms)<input id="start" type="number" min="0"></label><label>Fine nel VOD (ms)<input id="end" type="number" min="1"></label>
+<label>Patch esatta (se nota)<input id="version"></label><label>Mapping verificato<select id="mapping"><option value="">Ignoto</option><option value="A">own=A, opponent=B</option><option value="B">own=B, opponent=A</option></select></label>
+</div><label>Evidenza mapping<input id="mappingEvidence"></label>
+<p id="rights"></p><label><input id="mediaConfirm" type="checkbox"> Ho verificato il diritto di usare questo file locale per il progetto.</label>
+<label>File video locale (clip o VOD autorizzato)<input id="videoFile" type="file" accept="video/*"></label>
+<label>Offset VOD del file (ms, 0 per VOD intero)<input id="offset" type="number" min="0" value="0"></label>
+<video id="video" controls preload="metadata"></video>
+<button id="markStart">Segna inizio</button><button id="markEnd">Segna fine</button><button id="back">−5 s</button><button id="forward">+5 s</button><span id="clock"></span>
+</section>
+<section class="card"><h2>2. Eventi osservati</h2><label>Importa registro Android / JSON locale<input id="reportFile" type="file" accept=".json,application/json"></label><small>Il timestamp nel registro è relativo al game. L'importazione sostituisce la bozza, non i file salvati.</small>
+<div class="grid"><label>Timestamp relativo (ms)<input id="ts" type="number" min="0"></label><label>Turno (vuoto se ignoto)<input id="turn" type="number" min="1"></label>
+<label>Tipo<select id="kind"></select></label><label>Lato registro<select id="side"><option value="">Ignoto</option><option>own</option><option>opponent</option></select></label>
+<label>Nome visualizzato<input id="pokemon"></label><label>Specie inglese<input id="species"></label>
+<label>Mossa<input id="move"></label><label>Bersaglio<input id="target"></label>
+<label>Specie bersaglio<input id="targetSpecies"></label><label>HP %<input id="hp" type="number" min="0" max="100"></label>
+<label>HP attuali<input id="current" type="number" min="0"></label><label>HP massimi<input id="max" type="number" min="1"></label></div>
+<label>Evidenza osservata<input id="evidence"></label><label><input id="reviewed" type="checkbox"> Evento verificato sul video</label>
+<button id="useTime">Usa posizione video</button><button class="primary" id="saveEvent">Aggiungi evento</button><button id="cancelEdit">Nuovo evento</button>
+<div class="events"><table><thead><tr><th>ID</th><th>Tempo</th><th>Evento</th><th>Stato</th><th>Azioni</th></tr></thead><tbody id="events"></tbody></table></div>
+<button class="primary" id="saveGame">Salva game e registro</button><p id="savedGame"></p>
+</section></div><div>
+<section class="card"><h2>3. Team sheet</h2><p>Inserisci i dati verificati di entrambi i giocatori. Nessuna compilazione automatica.</p>
+<label>Fonte autorizzata<select id="sheetSource"></select></label><label>Giocatore<select id="sheetSide"><option>A</option><option>B</option></select></label><label>Evidenza team sheet<input id="sheetEvidence"></label><div id="roster"></div>
+<label><input id="sheetVerified" type="checkbox"> Squadra verificata, sei specie e quattro mosse ciascuna</label><button class="primary" id="saveSheet">Salva team sheet</button>
+</section>
+<section class="card"><h2>4. Decisione pre-azione</h2><p>Inserisci solo ciò che era noto prima della scelta. Se non puoi verificare la selezione volontaria, non salvare come decisione ML.</p>
+<div class="grid"><label>Turno<input id="dturn" type="number" min="1"></label><label>Lato<select id="dside"><option>A</option><option>B</option></select></label><label>Stato (ms relativi)<input id="stateTs" type="number" min="0"></label><label>Scelta (ms relativi)<input id="decisionTs" type="number" min="0"></label></div>
+<button id="stateTime">Usa video per stato</button><button id="decisionTime">Usa video per scelta</button>
+<div id="active"></div><div id="choices"></div>
+<label>Evidenza stato precedente<textarea id="stateEvidence"></textarea></label><label>Evidenza selezioni volontarie<textarea id="selectionEvidence"></textarea></label>
+<label><input id="decisionVerified" type="checkbox"> Ho verificato punto di vista, timestamp, azioni legali e selezioni non forzate di entrambi gli slot.</label>
+<button class="primary" id="saveDecision">Valida e salva decisione</button><button id="deleteDecision">Elimina decisione per game/lato/turno</button>
+<p id="stats"></p></section></div></div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), v=id=>$(id).value.trim(), n=id=>v(id)===""?null:Number(v(id)), c=id=>$(id).checked;
+const token="__LOCAL_TOKEN__", kinds=["TURN","MOVE","SWITCH_IN","SWITCH_OUT","FAINT","DAMAGE","HEAL","HP_OBSERVATION"];
+let state,events=[],edit=-1,gameId=null,videoUrl=null,importDuration=null,savedFingerprint=null;
+function msg(t){$("message").textContent=t}
+function need(ok,t){if(!ok)throw Error(t)}
+async function api(path,data){const options={headers:{"X-Local-Token":token}};if(data!==undefined){options.method="POST";options.headers["Content-Type"]="application/json";options.body=JSON.stringify(data)}const r=await fetch(path,options),j=await r.json();if(!r.ok)throw Error(j.error||"Errore");return j}
+function wrap(fn){return async()=>{try{await fn()}catch(e){msg(e.message)}}}
+function option(select,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o)}
+function tournament(){return state.catalog.tournaments.find(t=>t.id===v("tournament"))}
+function refreshSources(){for(const id of ["source","sheetSource"]){$(id).replaceChildren();for(const s of tournament().sources.filter(s=>id==="sheetSource"||s.kind==="vod"))option($(id),s.id,s.id)}rights()}
+function rights(){const s=tournament().sources.find(x=>x.id===v("source"));$("rights").textContent=s?"Training: "+s.training_permission+" · Media: "+s.media_download_permission:"Nessuna fonte"}
+function stats(){const s=state.status;$("stats").textContent="Workspace: "+s.games+" game · "+s.events+" eventi · "+s.sheets+" team sheet · "+s.decisions+" decisioni"}
+async function refresh(){state=await api("/api/state");stats()}
+function relative(){need(videoUrl&&Number.isFinite($("video").duration),"Apri un video");const x=Math.round($("video").currentTime*1000)+n("offset")-n("start");need(n("start")!==null&&n("offset")!==null&&x>=0,"Posizione prima del game");return x}
+function vodTime(){need(videoUrl&&Number.isFinite($("video").duration)&&Number.isInteger(n("offset"))&&n("offset")>=0,"Video/offset non valido");return Math.round($("video").currentTime*1000)+n("offset")}
+function entry(){return {tournament_id:v("tournament"),source_id:v("source"),series_id:v("series"),game_number:n("game"),division:"masters",players:{A:v("playerA"),B:v("playerB")},start_ms:n("start"),end_ms:n("end"),game_version:v("version")||null,report_side_mapping:v("mapping")?{own:v("mapping"),opponent:v("mapping")==="A"?"B":"A"}:null,side_mapping_evidence:v("mappingEvidence")}}
+function fingerprint(){return JSON.stringify([entry(),events])}
+function dirty(){gameId=null;savedFingerprint=null;$("savedGame").textContent="Bozza non salvata"}
+function report(){const duration=n("end")-n("start");need(n("start")!==null&&n("end")!==null&&duration>0,"Definisci il segmento");need(importDuration===null||importDuration===duration,"Durata registro diversa dal segmento");return {schema_version:2,platform:"Pokemon Champions",duration_ms:duration,events}}
+function newEvent(){edit=-1;$("saveEvent").textContent="Aggiungi evento";for(const id of ["ts","turn","pokemon","species","move","target","targetSpecies","hp","current","max","evidence","side"])$(id).value="";$("reviewed").checked=false}
+function renderEvents(){const body=$("events");body.replaceChildren();events.forEach((e,i)=>{const tr=document.createElement("tr");for(const text of ["e"+String(i).padStart(6,"0"),e.timestamp_ms+" ms",[e.type,e.species||e.pokemon,e.move].filter(Boolean).join(" · "),e.review_required?"Da verificare":"Confermato"]){const td=document.createElement("td");td.textContent=text;tr.append(td)}const td=document.createElement("td");for(const [name,fn] of [["Vai",()=>{need(videoUrl,"Apri video");$("video").currentTime=(n("start")+e.timestamp_ms-n("offset"))/1000}],["Modifica",()=>{edit=i;$("saveEvent").textContent="Aggiorna evento";for(const [id,key] of Object.entries({ts:"timestamp_ms",turn:"turn",kind:"type",side:"side",pokemon:"pokemon",species:"species",move:"move",target:"target",targetSpecies:"target_species",hp:"hp_percent",current:"hp_current",max:"hp_max",evidence:"evidence"}))$(id).value=e[key]??"";$("reviewed").checked=!e.review_required}],["Elimina",()=>{if(confirm("Eliminare evento dalla bozza?")){events.splice(i,1);dirty();newEvent();renderEvents()}}]]){const b=document.createElement("button");b.textContent=name;b.onclick=wrap(fn);td.append(b)}tr.append(td);body.append(tr)})}
+function fields(parent,title,items){const h=document.createElement("h3");h.textContent=title;parent.append(h);const grid=document.createElement("div");grid.className="grid";for(const [id,label,kind] of items){const l=document.createElement("label");l.textContent=label;const input=document.createElement(kind==="textarea"?"textarea":"input");input.id=id;if(kind==="number")input.type="number";l.append(input);grid.append(l)}parent.append(grid)}
+for(let i=1;i<=6;i++)fields($("roster"),"Pokémon "+i,[["r"+i+"species","Specie"],["r"+i+"ability","Abilità"],["r"+i+"item","Strumento (vuoto = nessuno)"],["r"+i+"moves","4 mosse, una per riga","textarea"]]);
+for(const team of ["own","opponent"])for(let i=1;i<=2;i++)fields($("active"),(team==="own"?"Proprio":"Avversario")+" · slot "+i,[[team+i+"species","Specie"],[team+i+"hp","HP %","number"]]);
+for(let i=1;i<=2;i++)fields($("choices"),"Scelta slot "+i,[["a"+i+"chosen","Azione (move:nome / switch:specie)"],["a"+i+"event","ID evento di evidenza"],["a"+i+"legal","Azioni legali, una per riga","textarea"]]);
+kinds.forEach(k=>option($("kind"),k,k));
+$("tournament").onchange=refreshSources;$("source").onchange=rights;
+$("videoFile").onchange=wrap(()=>{need(c("mediaConfirm"),"Conferma prima l'uso del file");const s=tournament().sources.find(x=>x.id===v("source"));need(s?.media_download_permission==="authorized"&&s?.media_download_permission_evidence,"Autorizzazione media documentata mancante");const file=$("videoFile").files[0];if(!file)return;if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(file);$("video").src=videoUrl});
+$("video").ontimeupdate=()=>{$("clock").textContent=Math.round($("video").currentTime*1000)+" ms file"};
+$("markStart").onclick=wrap(()=>{$("start").value=vodTime()});$("markEnd").onclick=wrap(()=>{$("end").value=vodTime()});$("back").onclick=()=>{$("video").currentTime=Math.max(0,$("video").currentTime-5)};$("forward").onclick=()=>{$("video").currentTime+=5};
+$("useTime").onclick=wrap(()=>{$("ts").value=relative()});$("stateTime").onclick=wrap(()=>{$("stateTs").value=relative()});$("decisionTime").onclick=wrap(()=>{$("decisionTs").value=relative()});
+$("reportFile").onchange=wrap(async()=>{const file=$("reportFile").files[0];if(!file)return;need(file.size<=8_000_000,"Registro troppo grande");const r=JSON.parse(await file.text());need(r.platform==="Pokemon Champions"&&[1,2].includes(r.schema_version)&&Array.isArray(r.events)&&Number.isInteger(r.duration_ms),"Registro non supportato");if(events.length&&!confirm("Sostituire gli eventi della bozza?"))return;events=r.events;importDuration=r.duration_ms;dirty();newEvent();renderEvents()});
+$("saveEvent").onclick=wrap(()=>{const e={timestamp_ms:n("ts"),turn:n("turn"),type:v("kind"),side:v("side")||null,pokemon:v("pokemon")||null,species:v("species")||null,move:v("move")||null,target:v("target")||null,target_species:v("targetSpecies")||null,hp_percent:n("hp"),hp_current:n("current"),hp_max:n("max"),evidence:v("evidence")||null,review_required:!c("reviewed"),turn_source:v("turn")?"manual":"unknown"};need(Number.isInteger(e.timestamp_ms)&&e.timestamp_ms>=0,"Timestamp non valido");need(e.review_required||e.evidence,"Evidenza obbligatoria per conferma");if(edit<0)events.push(e);else events[edit]=e;dirty();newEvent();renderEvents()});
+$("cancelEdit").onclick=newEvent;
+$("saveGame").onclick=wrap(async()=>{need(c("mediaConfirm"),"Conferma autorizzazione");const r=await api("/api/game",{entry:entry(),report:report()});gameId=r.result;savedFingerprint=fingerprint();$("savedGame").textContent="Salvato: "+gameId;await refresh();msg("Game salvato")});
+$("saveSheet").onclick=wrap(async()=>{need(c("sheetVerified"),"Verifica la squadra");const e=entry(),s={tournament_id:e.tournament_id,series_id:e.series_id,player_id:e.players[v("sheetSide")],source_id:v("sheetSource"),verified:true,evidence:v("sheetEvidence"),pokemon:Array.from({length:6},(_,j)=>{const i=j+1;return{species:v("r"+i+"species"),ability:v("r"+i+"ability"),item:v("r"+i+"item"),moves:v("r"+i+"moves").split("\n").map(x=>x.trim()).filter(Boolean)}})};await refresh();const data=state.sheets;data.sheets=data.sheets.filter(x=>!(x.tournament_id===s.tournament_id&&x.series_id===s.series_id&&x.player_id===s.player_id));data.sheets.push(s);await api("/api/sheets",data);await refresh();msg("Team sheet salvata")});
+$("saveDecision").onclick=wrap(async()=>{need(gameId&&savedFingerprint===fingerprint(),"Salva prima il game aggiornato");need(c("decisionVerified"),"Verifica esplicitamente le selezioni");const slots=team=>[1,2].map(i=>({slot:i,species:v(team+i+"species"),hp_percent:n(team+i+"hp")}));const d={game_id:gameId,side:v("dside"),turn:n("dturn"),state_timestamp_ms:n("stateTs"),decision_timestamp_ms:n("decisionTs"),reviewed:true,player_view_verified:true,state_evidence:v("stateEvidence"),selection_evidence:v("selectionEvidence"),pre_action_state:{own_active:slots("own"),opponent_active:slots("opponent")},actions:[1,2].map(i=>({slot:i,chosen:v("a"+i+"chosen"),legal_actions:v("a"+i+"legal").split("\n").map(x=>x.trim()).filter(Boolean),evidence_event_id:v("a"+i+"event"),selection_verified:true,forced:false}))};const r=await api("/api/decision",d);await refresh();msg("Decisione salvata · "+r.result+" righe slot validate nel workspace")});
+$("deleteDecision").onclick=wrap(async()=>{const gid=gameId||[v("tournament"),v("series"),n("game")].join(":");need(n("dturn")>0,"Turno obbligatorio");if(!confirm("Eliminare la decisione salvata?"))return;await api("/api/delete-decision",{game_id:gid,side:v("dside"),turn:n("dturn")});await refresh();msg("Decisione rimossa")});
+(async()=>{try{await refresh();for(const t of state.catalog.tournaments)option($("tournament"),t.id,t.name);refreshSources();renderEvents();msg("Workspace locale pronto. Le fonti non autorizzate restano bloccate.")}catch(e){msg(e.message)}})();
+</script></html>
