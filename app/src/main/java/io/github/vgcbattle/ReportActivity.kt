@@ -112,7 +112,7 @@ class ReportActivity : Activity() {
         }
         exportText=out.toString()
         button("Confronto ML (modello locale)") { startActivity(Intent(this,MlReviewActivity::class.java).putExtra("match",match)) }
-        button("Apri replay") { startActivity(Intent(this,ReplayActivity::class.java).putExtra("match",match)) }
+        if(java.io.File(java.io.File(filesDir,"matches"),match).isFile)button("Apri replay") { startActivity(Intent(this,ReplayActivity::class.java).putExtra("match",match)) }
         button("Esporta report TXT") {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE);type="text/plain"

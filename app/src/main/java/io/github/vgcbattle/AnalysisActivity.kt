@@ -61,7 +61,9 @@ class AnalysisActivity : Activity() {
         }
         if (info?.state == WorkInfo.State.FAILED) text("Errore: ${info?.outputData?.getString("error") ?: "analisi interrotta"}", 16f)
         val file = AnalysisWorker.reportFile(this, name)
-        button(if (file.isFile) "Rianalizza (sostituisce il report)" else "Analizza video") {
+        val hasVideo=File(File(filesDir,"matches"),name).isFile
+        if(!hasVideo)text("Video rimosso: registro conservato. Rianalisi e replay video non disponibili.",14f)
+        if(hasVideo)button(if (file.isFile) "Rianalizza (sostituisce il report)" else "Analizza video") {
             if (RecordingService.running || RecordingService.starting) {
                 Toast.makeText(this, "Termina prima la registrazione", Toast.LENGTH_SHORT).show()
                 return@button
@@ -76,7 +78,7 @@ class AnalysisActivity : Activity() {
         if (!file.isFile) return
         val report = runCatching { JSONObject(file.readText()) }.getOrElse { text("Report illeggibile", 16f); return }
         val events = report.optJSONArray("events") ?: run { text("Registro privo di eventi validi",16f); return }
-        button("Replay / correggi eventi") {
+        if(hasVideo)button("Replay / correggi eventi") {
             startActivity(Intent(this, ReplayActivity::class.java).putExtra("match", name))
         }
         button("Report post-partita") {
@@ -89,7 +91,7 @@ class AnalysisActivity : Activity() {
                 putExtra(Intent.EXTRA_TITLE, file.name)
             }, 91)
         }
-        button("Esporta pacchetto PC (ZIP)") {
+        if(hasVideo)button("Esporta pacchetto PC (ZIP)") {
             if(RecordingService.running||RecordingService.starting){Toast.makeText(this,"Termina la registrazione",Toast.LENGTH_SHORT).show();return@button}
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
                 addCategory(Intent.CATEGORY_OPENABLE);type="application/zip";putExtra(Intent.EXTRA_TITLE,name.removeSuffix(".mp4")+".zip")
