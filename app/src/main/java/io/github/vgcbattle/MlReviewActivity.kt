@@ -26,6 +26,9 @@ class MlReviewActivity:Activity() {
         VgcUi.add(this,root,VgcUi.button(this,"Importa modello JSON") {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},51)
         })
+        VgcUi.add(this,root,VgcUi.button(this,"Rimuovi modello locale") {
+            modelFile().delete();counts=null;status.text="Modello non caricato";result.text=""
+        })
         fun field(title:String,hint:String):EditText {
             VgcUi.add(this,root,VgcUi.label(this,title,13f))
             return EditText(this).apply{this.hint=hint;isSingleLine=true;VgcUi.add(this@MlReviewActivity,root,this)}
@@ -55,7 +58,9 @@ class MlReviewActivity:Activity() {
             }.getOrElse{"Dati non validi: "+(it.message?:"controllare i campi")}
         })
         VgcUi.add(this,root,result)
+        if(modelFile().isFile) runCatching { loadModel(modelFile().readBytes()) }.onFailure { status.text="Modello locale non valido; importane uno nuovo." }
     }
+    private fun modelFile()=java.io.File(filesDir,"policy-model.json")
     override fun onResume(){super.onResume();if(RecordingService.running)finish()}
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
         super.onActivityResult(requestCode,resultCode,data)
@@ -69,6 +74,14 @@ class MlReviewActivity:Activity() {
                 while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=8_000_000){"Modello troppo grande"};out.write(buffer,0,n)}
                 out.toByteArray()
             }
+            loadModel(bytes)
+            val atomic=android.util.AtomicFile(modelFile())
+            val out=atomic.startWrite()
+            try { out.write(bytes);atomic.finishWrite(out) } catch(e:Exception) { atomic.failWrite(out);throw e }
+        } catch(e:Exception){status.text="Importazione non riuscita: "+(e.message?:"formato non valido")}
+    }
+    private fun loadModel(bytes:ByteArray){
+            require(bytes.size<=8_000_000)
             val model=JSONObject(bytes.toString(Charsets.UTF_8))
             require(model.getInt("schema_version")==1&&model.getString("kind")=="champions_empirical_policy")
             require(model.getInt("training_rows")>0)
@@ -83,6 +96,5 @@ class MlReviewActivity:Activity() {
             require(parsed.isNotEmpty())
             counts=parsed;minimum=support
             status.text="Modello importato · "+model.getInt("training_rows")+" esempi dichiarati. Provenienza non certificata dall'app."
-        } catch(e:Exception){status.text="Modello rifiutato: "+(e.message?:"formato non valido")}
     }
 }

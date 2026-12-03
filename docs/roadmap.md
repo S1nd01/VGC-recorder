@@ -21,3 +21,10 @@
 - 0.8.0-alpha: integrated pipeline scaffold; no trained real model; gates: authorized annotated tournaments, held-out metrics, Android build and device validation.
 
 - 0.8.1: annotatore locale, sincronizzazione video, import JSON, team sheet e validazione delle decisioni. Pilota LAIC subordinato a permessi e annotazione reale.
+
+- 0.8.2: local FFmpeg/Tesseract OCR candidate extraction.
+- 0.8.3: configurable text-region crops, no sprite classifier or bar pixel measurements yet.
+- 0.8.4: reopen workspace and audit/export; real data still pending.
+- 0.8.5–6: training remains available, exact dataset hash and held-out reproducibility checks; real training pending.
+- 0.8.7: persistent Android model; manual predecision state still required.
+- 0.9.0-beta: technical beta, not release acceptance; no real learned model yet.

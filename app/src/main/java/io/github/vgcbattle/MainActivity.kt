@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         root = VgcUi.column(this)
         VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         VgcUi.add(this,root,VgcUi.label(this,"VGC Battle Analyzer",26f),2)
-        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  0.8.0 alpha",13f,true))
+        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  0.9.0 beta",13f,true))
         VgcUi.add(this,root,VgcUi.label(this,if (RecordingService.running) "● Registrazione attiva" else "Pronto per registrare",18f))
         button("Avvia registrazione") {
             if (RecordingService.running) { toast("Registrazione già attiva"); return@button }

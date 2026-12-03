@@ -2,7 +2,7 @@
 
 App esterna a Pokémon Champions che consente di registrare partite e avere review dei match.
 
-## Android 0.8.0-alpha
+## Android 0.9.0-beta
 Prototipo Kotlin nativo, non affiliato a Nintendo, Pokémon o Smogon.
 
 - Android Studio, JDK 17, Android SDK 35 e Gradle 8.9.
@@ -53,3 +53,6 @@ Team sheet + decision validation, tournament-disjoint empirical policy training,
 
 ## Dataset 0.8.1 — Tournament Annotator
 GUI locale per video autorizzati, segmenti, eventi, team sheet e decisioni validate. Avvio: `python dataset/annotator.py --catalog dataset/sources/tournaments.json`. Vedere dataset/README.md. Android resta 0.8.0-alpha; nessun dato reale importato.
+
+## 0.9.0-beta
+Technical beta: offline video OCR via FFmpeg/Tesseract, calibrated text regions, reopen saved games, workspace audit/export, reproducible model metrics, persistent local Android model. No real tournament model, species image classifier or full simulator included. See dataset/README.md; real-data and device acceptance remain open.

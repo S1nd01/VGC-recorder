@@ -38,7 +38,8 @@ def handler_for(workspace,secret):
                 data=json.loads(self.rfile.read(n))
                 path=urlparse(self.path).path
                 with self.server.write_lock:
-                    if path=="/api/game": result=workspace.save_game(data["entry"],data["report"])
+                    if path=="/api/reopen": result=workspace.reopen(data["game_id"])
+                    elif path=="/api/game": result=workspace.save_game(data["entry"],data["report"])
                     elif path=="/api/sheets": result=workspace.save_sheets(data)
                     elif path=="/api/decision": result=workspace.save_decision(data)
                     elif path=="/api/delete-decision": result=workspace.delete_decision(data["game_id"],data["side"],data["turn"])

@@ -52,3 +52,15 @@ Il server ascolta solo 127.0.0.1:8765; Ctrl+C lo chiude. Non espone file video: 
 4. Annotare due selezioni volontarie verificabili, stato precedente e azioni legali. Se il VOD mostra soltanto l'esecuzione, non considerare automaticamente verificata la selezione. Il backend usa prepare_training; rifiuta decisioni incomplete.
 5. Il workspace produce manifest.json, reports/*.json, sheets.json e decisions.json, tutti sotto annotations/local. Per aggiornare eventi con decisioni già salvate occorre rimuovere prima le decisioni interessate. I file vecchi dei report sono conservati per evitare perdita in caso di interruzione. Usare i comandi build_dataset e prepare_training già documentati.
 Limiti: prima GUI manuale, nessun OCR diretto dei VOD, nessuna riapertura di bozze dal workspace nel browser (reimportare il report locale e reinserire metadati). Nessun dataset reale o modello prodotto da questa release. I permessi dichiarati sono controllati, non certificati. Android resta 0.8.0-alpha.
+
+## 0.9 technical beta
+- Offline OCR: install FFmpeg (ffmpeg and ffprobe) and Tesseract (eng/ita language data) on PATH. Use a single authorized local video, an entry JSON with the manifest fields and source rights documented, and optionally a JSON array of normalized crop regions [x,y,width,height]. Full frame is default; calibrate regions for each broadcast layout. Example:
+    python dataset/video_ocr.py --catalog dataset/annotations/local/catalog.json --entry dataset/annotations/local/entry.json --video dataset/media/game.mp4 --offset-ms 0 --output dataset/annotations/local/ocr.json
+  For a clipped game, offset is the clip's start in the original VOD. Set --regions dataset/regions.example.json or a calibrated local file. Every candidate requires human review. No automatic species recognition, pixel HP estimation or target attribution. Import OCR JSON into annotator. No network download.
+- Reopen: select a saved game, reopen metadata and events, select original video again. Team sheet changes are rejected if they invalidate saved decisions.
+- Audit/export: python dataset/audit_workspace.py --catalog dataset/annotations/local/catalog.json --output dataset/processed/rows.jsonl
+  Reports counts, review coverage, eligible decisions, and patch/tournament distribution. Refuses empty export. Train only on validated real rows; no synthetic model included.
+- Reproduce metrics: python ml/evaluate_model.py --model models/local/policy.json --rows dataset/processed/rows.jsonl
+  Checks dataset hash, training partition counts and computes held-out metrics including by patch.
+- Android 0.9 persists imported JSON model in private app storage, supports removal, still requires manual verified predecision inputs and legal actions. No automated full replay ML inference.
+Beta gates: 1) authorized media and team lists; 2) real annotated games and OCR precision/recall against manual gold labels; 3) same-patch held-out tournaments, adequate coverage and top-k evaluation; 4) APK build/lint/tests and device regression. These gates are not satisfied simply by version number.

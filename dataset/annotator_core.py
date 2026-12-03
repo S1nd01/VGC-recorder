@@ -51,6 +51,8 @@ class Workspace:
         return self.load("sheets.json",{"schema_version":1,"sheets":[]})
     def save_sheets(self,data):
         sheets(self.catalog,data)
+        if self.decisions()["decisions"]:
+            prepare(self.catalog,self.built_games(),data,self.decisions())
         atomic_write(self.path/"sheets.json",data)
     def save_game(self,entry,report):
         gid=clean_entry(self.catalog,entry)
@@ -79,6 +81,13 @@ class Workspace:
     @staticmethod
     def game_id(e):
         return f"{e['tournament_id']}:{e['series_id']}:{e['game_number']}"
+    def reopen(self,game_id):
+        entry=next((x for x in self.manifest()["games"] if self.game_id(x)==game_id),None)
+        require(entry is not None,"unknown game")
+        clean_entry(self.catalog,entry)
+        path=(self.path/entry["report"]).resolve()
+        require(path.is_relative_to(self.path),"invalid report path")
+        return {"entry":entry,"report":read(path)}
     def built_games(self):
         from build_dataset import build
         return build(self.catalog,self.manifest(),self.path)
