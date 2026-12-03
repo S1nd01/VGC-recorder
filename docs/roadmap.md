@@ -36,3 +36,6 @@
 - 0.9.4–0.9.6: workspace revalidation, same-patch split, baseline evaluation; no real rows/training yet.
 - 0.9.7: batch review of explicit verified predecision rows, bound to Android report; no live coaching.
 - 0.9.8-beta: regression and bounded processing; performance/device tests pending. Recorder unchanged from user-confirmed 0.9.1.
+
+- 0.9.9 / 1.0.0-rc1: release hardening, backup/export, consistency checks, reproducible artifact and acceptance checklist.
+- 1.0.0 stable recorder: blocked until exact APK device tests and signing/approval. Competitive ML remains experimental until real data and evaluation.

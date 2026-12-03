@@ -56,14 +56,20 @@ class AnalysisActivity : Activity() {
         if (info?.state == WorkInfo.State.FAILED) text("Errore: ${info?.outputData?.getString("error") ?: "analisi interrotta"}", 16f)
         val file = AnalysisWorker.reportFile(this, name)
         button(if (file.isFile) "Rianalizza (sostituisce il report)" else "Analizza video") {
-            val request = OneTimeWorkRequest.Builder(AnalysisWorker::class.java)
-                .setInputData(workDataOf(AnalysisWorker.MATCH to name)).build()
-            manager.enqueueUniqueWork(AnalysisWorker.workName(name), ExistingWorkPolicy.KEEP, request)
-            text("Analisi richiesta", 16f)
+            if (RecordingService.running || RecordingService.starting) {
+                Toast.makeText(this, "Termina prima la registrazione", Toast.LENGTH_SHORT).show()
+                return@button
+            }
+            if (file.isFile) {
+                AlertDialog.Builder(this).setTitle("Sostituire il registro?")
+                    .setMessage("La nuova analisi sostituisce le correzioni manuali e invalida i pacchetti ML associati. Esporta prima il JSON se vuoi conservarlo.")
+                    .setNegativeButton("Annulla", null)
+                    .setPositiveButton("Rianalizza") { _, _ -> enqueueAnalysis() }.show()
+            } else enqueueAnalysis()
         }
         if (!file.isFile) return
         val report = runCatching { JSONObject(file.readText()) }.getOrElse { text("Report illeggibile", 16f); return }
-        val events = report.getJSONArray("events")
+        val events = report.optJSONArray("events") ?: run { text("Registro privo di eventi validi",16f); return }
         button("Replay / correggi eventi") {
             startActivity(Intent(this, ReplayActivity::class.java).putExtra("match", name))
         }
@@ -81,7 +87,7 @@ class AnalysisActivity : Activity() {
         if (events.length() == 0) text("Nessun evento riconosciuto. Non significa che il match fosse privo di azioni.", 16f)
         var previousTurn = ""
         for (i in 0 until events.length()) {
-            val e = events.getJSONObject(i)
+            val e = events.optJSONObject(i) ?: continue
             val turn = if (e.isNull("turn")) "?" else e.optInt("turn").toString()
             if (turn != previousTurn) { text("Turno $turn", 20f); previousTurn = turn }
             val seconds = e.optLong("timestamp_ms") / 1000
@@ -100,6 +106,15 @@ class AnalysisActivity : Activity() {
         }
     }
 
+    private fun enqueueAnalysis() {
+        if (RecordingService.running || RecordingService.starting) {
+            Toast.makeText(this,"Termina prima la registrazione",Toast.LENGTH_SHORT).show(); return
+        }
+        val request = OneTimeWorkRequest.Builder(AnalysisWorker::class.java)
+            .setInputData(workDataOf(AnalysisWorker.MATCH to name)).build()
+        manager.enqueueUniqueWork(AnalysisWorker.workName(name), ExistingWorkPolicy.KEEP, request)
+        text("Analisi richiesta", 16f)
+    }
     private fun text(value: String, size: Float) {
         VgcUi.add(this,root,VgcUi.label(this,value,size,size<16),4)
     }

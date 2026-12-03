@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scope": "recorder",
+  "commit": "",
+  "apk_sha256": "",
+  "device": "",
+  "android_version": "",
+  "tested_on": "",
+  "checks": {
+    "upgrade_preserves_archive": false,
+    "widget_start_stop": false,
+    "consent_cancel": false,
+    "two_distinct_recordings": false,
+    "mp4_playback_export": false,
+    "ocr_replay_review": false,
+    "reanalyze_cancel_preserves_report": false,
+    "json_txt_export": false,
+    "delete_confirm": false,
+    "damage_regression": false,
+    "model_rejected_safely": false
+  },
+  "notes": "Example only. Copy and complete only after testing exact APK."
+}

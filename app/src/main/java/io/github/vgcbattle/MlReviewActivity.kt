@@ -15,6 +15,7 @@ class MlReviewActivity:Activity() {
     private lateinit var result:TextView
     private lateinit var match:String
     private var batchText:String?=null
+    private var batchReportHash:String?=null
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         match=intent.getStringExtra("match")?:""
@@ -29,7 +30,7 @@ class MlReviewActivity:Activity() {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},51)
         })
         VgcUi.add(this,root,VgcUi.button(this,"Rimuovi modello locale") {
-            android.util.AtomicFile(modelFile()).delete();counts=null;status.text="Modello non caricato";result.text="";batchText=null
+            android.util.AtomicFile(modelFile()).delete();counts=null;status.text="Modello non caricato";result.text="";batchText=null;batchReportHash=null
         })
         VgcUi.add(this,root,VgcUi.label(this,"Revisione automatica delle decisioni annotate",18f))
         VgcUi.add(this,root,VgcUi.label(this,"Importa un pacchetto generato sul PC per lo stesso match. Non ricostruisce le azioni legali dal video.",14f,true))
@@ -40,6 +41,7 @@ class MlReviewActivity:Activity() {
         })
         VgcUi.add(this,root,VgcUi.button(this,"Esporta confronto TXT") {
             if(batchText==null){status.text="Nessun confronto batch disponibile.";return@button}
+            if(!reportUnchanged()){status.text="Registro modificato: rigenera il confronto.";batchText=null;batchReportHash=null;return@button}
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{type="text/plain";addCategory(Intent.CATEGORY_OPENABLE);putExtra(Intent.EXTRA_TITLE,match.removeSuffix(".mp4")+"-ml-review.txt")},53)
         })
         VgcUi.add(this,root,VgcUi.label(this,"Oppure confronta manualmente una decisione",18f))
@@ -82,6 +84,7 @@ class MlReviewActivity:Activity() {
         val uri=data?.data?:return
         if(requestCode==53){
             val text=batchText?:return
+            if(!reportUnchanged()){status.text="Registro modificato: rigenera il confronto.";batchText=null;batchReportHash=null;return}
             runCatching { requireNotNull(contentResolver.openOutputStream(uri)).use{it.write(text.toByteArray(Charsets.UTF_8))} }
                 .onSuccess{status.text="Confronto esportato"}.onFailure{status.text="Esportazione non riuscita"}
             return
@@ -100,6 +103,7 @@ class MlReviewActivity:Activity() {
                     .setNegativeButton("Annulla",null).setPositiveButton("Analizza"){_,_->
                         if(!RecordingService.running&&!RecordingService.starting){
                             result.text=runCatching {
+                                require(reportFile.length()<=8_000_000&&BatchReviewPack.hash(reportFile.readBytes())==BatchReviewPack.hash(report)){"Registro modificato: rigenera il pacchetto"}
                                 val model=requireNotNull(counts){"Modello non caricato"}
                                 val comparisons=BatchReviewEngine.review(model,rows,minimum)
                                 val text=buildString {
@@ -117,7 +121,7 @@ class MlReviewActivity:Activity() {
                                         }
                                     }
                                 }
-                                batchText=text;text
+                                batchText=text;batchReportHash=BatchReviewPack.hash(report);text
                             }.getOrElse{"Revisione rifiutata: "+(it.message?:"dati non validi")}
                         }
                     }.show()
@@ -126,15 +130,15 @@ class MlReviewActivity:Activity() {
         }
         if(requestCode!=51)return
         batchText=null
-        counts=null
         result.text=""
         try {
             val bytes=readBounded(uri,8_000_000)
-            loadModel(bytes)
+            val validated=parseModel(bytes)
             val atomic=android.util.AtomicFile(modelFile())
             val out=atomic.startWrite()
             try { out.write(bytes);atomic.finishWrite(out) } catch(e:Exception) { atomic.failWrite(out);throw e }
-        } catch(e:Exception){status.text="Importazione non riuscita: "+(e.message?:"formato non valido")}
+            activateModel(validated)
+        } catch(e:Exception){status.text="Importazione non riuscita; modello precedente invariato: "+(e.message?:"formato non valido")}
     }
     private fun readBounded(uri:android.net.Uri,limit:Int):ByteArray=
         requireNotNull(contentResolver.openInputStream(uri)).use{stream->
@@ -142,11 +146,17 @@ class MlReviewActivity:Activity() {
             while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=limit){"File troppo grande"};out.write(buffer,0,n)}
             out.toByteArray()
         }
-    private fun loadModel(bytes:ByteArray){
+    private data class LoadedModel(val counts:Map<String,Map<String,Int>>,val minimum:Int,val rows:Int)
+    private fun reportUnchanged():Boolean = runCatching {
+        val file=AnalysisWorker.reportFile(this,match)
+        batchReportHash!=null&&file.isFile&&file.length()<=8_000_000&&BatchReviewPack.hash(file.readBytes())==batchReportHash
+    }.getOrDefault(false)
+    private fun loadModel(bytes:ByteArray)=activateModel(parseModel(bytes))
+    private fun parseModel(bytes:ByteArray):LoadedModel{
             require(bytes.size<=8_000_000)
             val model=JSONObject(bytes.toString(Charsets.UTF_8))
             require(model.getInt("schema_version")==1&&model.getString("kind")=="champions_empirical_policy")
-            require(model.getInt("training_rows")>0)
+            val trainingRows=model.getInt("training_rows");require(trainingRows>0)
             val support=model.getInt("min_support");require(support>=5)
             val obj=model.getJSONObject("counts")
             val parsed=mutableMapOf<String,Map<String,Int>>()
@@ -156,7 +166,11 @@ class MlReviewActivity:Activity() {
                 parsed[key]=values
             }
             require(parsed.isNotEmpty())
-            counts=parsed;minimum=support
-            status.text="Modello importato · "+model.getInt("training_rows")+" esempi dichiarati. Provenienza non certificata dall'app."
+            PolicyModel.validateCounts(parsed,trainingRows)
+            return LoadedModel(parsed,support,trainingRows)
+    }
+    private fun activateModel(model:LoadedModel){
+        counts=model.counts;minimum=model.minimum
+        status.text="Modello importato · "+model.rows+" esempi dichiarati. Provenienza non certificata dall'app."
     }
 }

@@ -48,6 +48,7 @@ def rgb_crop(video,ms,region,width,height):
     return raw
 
 def scan(video,entry,offset,profile,times,profile_dir):
+    require(profile.get("example_only") is not True,"calibrate the example profile before use")
     require(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg/ffprobe required")
     require(video.is_file() and integer(offset) and offset>=0,"local video and offset required")
     start=entry["start_ms"]-offset;duration=entry["end_ms"]-entry["start_ms"]

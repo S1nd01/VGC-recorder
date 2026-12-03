@@ -13,7 +13,7 @@ from prepare_training import token
 
 def pack(raw,rows,game_id,side):
     report=json.loads(raw)
-    require(report.get("match_id") and side in ("A","B"),"Android match ID and own side required")
+    require(len(raw)<=8_000_000 and report.get("match_id") and side in ("A","B"),"bounded Android report and own side required")
     events=convert_report(report,report["duration_ms"])
     selected=[r for r in rows if r["game_id"]==game_id and r["side"]==side]
     require(selected,"no validated decisions for game/side")

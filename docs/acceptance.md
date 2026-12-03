@@ -55,3 +55,9 @@
 - Benchmark reviewed real gold labels, compare crop cache metrics on same clip, verify visual estimates against manual readings across layouts.
 - Verify no empty workspace can train; use independent same-patch tournaments and compare baseline metrics.
 - Import genuine model and matching review pack, confirm own side, compare top-3 to Python, export TXT. Reject altered report, wrong match, duplicate/ambiguous event, missing model, invalid legal action, large files, recording active. Test model removal and old manual review.
+
+## 1.0.0-rc1
+- Export MP4 using archive menu, compare playback and byte size; cancel destination selection safely; rotate while picker is open.
+- Cancel reanalysis with a reviewed register and verify original JSON unchanged; confirm replacement only after export.
+- Invalid model import must preserve the previous model both immediately and after reopening; consistent hierarchy counts required. Edit register after batch review and verify stale export refused.
+- Re-run all recorder acceptance tests with the exact candidate APK and record evidence in docs/release_acceptance.example.json copy. Stable release not yet approved.

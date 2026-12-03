@@ -62,3 +62,6 @@ Toccare REC dal gioco: su Android 14+ il widget richiede il display predefinito 
 
 ## 0.9.8-beta
 OCR benchmark against complete reviewed gold, bounded per-region OCR cache, calibrated experimental HP bar and template candidates on PC; workspace-backed same-patch training, uniform and patch-only baselines; Android batch review of imported verified move decisions linked by exact report hash. No real trained model, no automatic full-state reconstruction. Recorder/widget unchanged. See dataset/README.md.
+
+## 1.0.0-rc1 — release candidate
+MP4 export, explicit reanalysis confirmation, transactional model replacement, consistent hierarchical count validation, stale batch export checks, APK checksum and device acceptance gate. No stable tag yet; see [release procedure](docs/RELEASE.md). Recorder/widget unchanged. OCR and ML remain experimental, no trained tournament model shipped.

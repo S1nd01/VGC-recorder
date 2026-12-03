@@ -80,3 +80,6 @@ All outputs are local. No new media acquired, no real trained model bundled.
 - Batch Android review: export the exact reviewed Android report JSON, identify the identical game and own side in the annotated workspace, then:
     python ml/review_pack.py --catalog dataset/annotations/local/catalog.json --report dataset/annotations/local/android-report.json --game-id GAME_ID --own-side A --output dataset/processed/review-pack.json
   Only uniquely linked confirmed own MOVE events with species/turn, max 200. Switches, ambiguous events and missing predecision states are excluded. Copy pack and model to phone. Open match report -> Confronto ML -> Importa modello JSON -> Importa pacchetto di revisione -> confirm same game/side and predecision/legal actions. The app checks exact report hash, event evidence and input shape, ranks all eligible rows and can export TXT. No automatic decision extraction from raw video, no claim of optimal play; possible overlap with training is explicitly noted. Editing the report invalidates the pack.
+
+## 1.0.0-rc1
+Example visual profile rejected until calibrated; Android verifies all three learned count levels, preserves the prior model on failed replacement and refuses batch export after report changes. See docs/RELEASE.md. No real model trained or released.
