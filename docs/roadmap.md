@@ -50,3 +50,5 @@
 - alpha4–5: grouped candidate events and strict personal predecision annotations; no automatic turn identification.
 - alpha6–7: same-patch session holdout, empirical and experimental PC-only MLP; no real training.
 - alpha8: checksum-wrapped empirical model import; neural deployment and real-data evaluation pending.
+
+- alpha8 quality pilot: read-only source-bound OCR diagnostics, independent gold windows and detailed error benchmark. Real recordings needed before parser calibration or beta acceptance.
