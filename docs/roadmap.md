@@ -66,3 +66,5 @@
 - alpha8.4–8.8: PC-only exact identity suggestions, partial reviewed active state, net HP changes, calibrated activation text candidates and conditional effective-speed comparisons.
 - alpha8.9: integrated source-bound battle diagnostics and read-only personal dataset readiness.
 - 2.0.0-beta (technical): Android version bump, visible report revision and paired JSON diagnostic export. Real phase/turn calibration, full device acceptance, legal decision validation and actual held-out training remain gates before RC/stable.
+
+- 2.0.0-rc1: technical release candidate with diagnostic ZIP checksums, bounded PC pair validation, read-only archive/index audit and logical backup comparison, exact-APK declared acceptance. Device/recovery/real accuracy gates open; not stable.

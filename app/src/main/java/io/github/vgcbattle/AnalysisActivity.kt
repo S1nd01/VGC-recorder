@@ -185,9 +185,17 @@ class AnalysisActivity : Activity() {
                         "Diagnostica non associata al registro attuale"
                     }
                     java.util.zip.ZipOutputStream(requireNotNull(app.contentResolver.openOutputStream(uri))).use{zip->
+                        val files=JSONObject()
                         for((filename,raw) in listOf("report.json" to reportRaw,"trace.ocr.json" to traceRaw)){
+                            val sha=java.security.MessageDigest.getInstance("SHA-256").digest(raw)
+                                .joinToString(""){String.format(Locale.ROOT,"%02x",it.toInt() and 255)}
+                            files.put(filename,JSONObject().put("size",raw.size).put("sha256",sha))
                             zip.putNextEntry(java.util.zip.ZipEntry(filename));zip.write(raw);zip.closeEntry()
                         }
+                        val manifest=JSONObject().put("schema_version",1).put("kind","vgc_diagnostic_bundle")
+                            .put("match_id",report.getString("match_id")).put("analysis_id",report.getString("analysis_id")).put("files",files)
+                        zip.putNextEntry(java.util.zip.ZipEntry("manifest.json"))
+                        zip.write(manifest.toString().toByteArray(Charsets.UTF_8));zip.closeEntry()
                     }
                 }
                 android.os.Handler(android.os.Looper.getMainLooper()).post{

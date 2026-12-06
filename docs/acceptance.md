@@ -82,3 +82,6 @@
 ## 2.0.0-beta technical gate
 - Verify Android upgrade without data loss and paired diagnostics ZIP (same run, only two JSONs, no video; mismatched IDs reject). Verify all original recorder features on device.
 - Run battle pipeline on reviewed and raw real reports. Check no future identity evidence, ambiguous aliases, missing transitions, HP net changes rather than damage, exact text candidates, speed ties/priority/Trick Room and abstention. Do not copy diagnostics to training rows. Review real annotation and independent held-out sessions, measure OCR/phase/turn precision separately. No stable acceptance until actual video and device checks, backup and recovery verified.
+
+## 2.0.0-rc1
+- Complete docs/release_2_acceptance.example.json for actual device and PC revision. Test manifest diagnostic pair, legacy beta pair, wrong run/hash, unexpected ZIP entries; archive audit, exact logical backup comparison, open a separate recovered copy; receipt and report-only behavior. Use disposable test copies for deletion/corruption. Keep pilot videos and independent backups. Do not equate synthetic tests or declared acceptance with accuracy, physical backup independence or production signing.

@@ -15,3 +15,12 @@ Stable recorder scope: user-consented capture, widget/tile, local archive, playb
 
 ## Remaining AI gates
 Actual authorized annotated games, OCR/vision metrics on real gold data, same-patch training and independent tournament evaluation, Android model/pack acceptance. Never infer training labels from execution alone. No synthetic results reported as competitive accuracy.
+
+
+# 2.0.0-rc1
+Internal debug candidate, versionCode 24. Scope: recorder and local data manager. The OCR, automatic turn recognition, battle inference and ML accuracy remain experimental; not a stable competitive AI.
+1. Verify both CI workflows for exact commit. Back up/export before upgrade; use same debug signing key, never uninstall merely to resolve signature mismatch.
+2. Run device/PC acceptance in docs/acceptance.md and copy docs/release_2_acceptance.example.json to data_manager/local/release-2.json. Fill exact commit, APK hash, environment, actual date and per-check evidence. No untested pass flags.
+3. Validate declared evidence:
+    python scripts/check_release_2.py --acceptance data_manager/local/release-2.json --commit (git rev-parse HEAD) --apk app/build/outputs/apk/debug/app-debug.apk
+4. Separately verify real held-out OCR/phase/turn metrics and real training dataset before claiming AI quality. No automatic stable tag or production signing.

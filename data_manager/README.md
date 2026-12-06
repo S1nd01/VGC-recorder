@@ -87,3 +87,11 @@ Optional --review references the exact report SHA. Fill aliases with {label,spec
     python data_manager/dataset_readiness.py --output data_manager/local/readiness.json
 Optional --annotations data_manager/local/annotations.json calls existing strict validator, shows validated rows and same-patch session counts. Minimum three independent sessions is only a split prerequisite. No actual model training or accuracy claim.
 Android beta displays report parser revision and diagnostic presence. New "Esporta registro + diagnostica (ZIP)" exports exactly report.json and trace.ocr.json of the same analysis run, no video; extract locally before passing to the PC CLI. Not the full match bundle. Review private OCR before sharing. Beta is a technical milestone, not device or accuracy acceptance; no automatic turns, hidden set inference, exact speed stats or full simulator. No stable release tag.
+
+
+### RC1 integrity tools
+    python data_manager/diagnostic_bundle.py "C:\path\match.diagnostics.zip" --output data_manager/local/diagnostic-01
+Verifies fixed ZIP names and bounds, run ID and timing; RC1 manifest includes SHA-256 and sizes. Legacy beta two-file pairs accepted with manifest_verified:false. No arbitrary extraction paths or source writes. Use the extracted report.json and trace.ocr.json for phase calibration; not a video bundle.
+    python data_manager/archive_integrity.py --output data_manager/local/integrity-01.json
+    python data_manager/archive_integrity.py --backup data_manager/local/backup-01.sqlite3 --output data_manager/local/backup-check-01.json
+Read-only snapshot checks SQLite, foreign keys, report/manifest/damage hashes and normalized indexes. Backup comparison requires exact logical table contents, including facts. Does not verify video bytes, independent physical storage or truth of labels. Recreate an up-to-date backup if source changed, test recovery on a separate copy. No automatic restore or deletion.

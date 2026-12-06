@@ -1,0 +1,74 @@
+{
+  "schema_version": 2,
+  "scope": "recorder_data_manager",
+  "version": "2.0.0-rc1",
+  "commit": "",
+  "apk_sha256": "",
+  "device": "",
+  "android_version": "",
+  "pc_environment": "",
+  "tested_on": "",
+  "checks": {
+    "upgrade_preserves_archive": {
+      "passed": false,
+      "evidence": ""
+    },
+    "consent_widget_record_stop": {
+      "passed": false,
+      "evidence": ""
+    },
+    "mp4_playback_export": {
+      "passed": false,
+      "evidence": ""
+    },
+    "ocr_cancel_and_review": {
+      "passed": false,
+      "evidence": ""
+    },
+    "filters_and_damage": {
+      "passed": false,
+      "evidence": ""
+    },
+    "paired_diagnostics_and_mismatch_rejection": {
+      "passed": false,
+      "evidence": ""
+    },
+    "full_zip_usb_import_idempotence": {
+      "passed": false,
+      "evidence": ""
+    },
+    "trusted_lan_import_and_bad_token": {
+      "passed": false,
+      "evidence": ""
+    },
+    "archive_integrity_and_backup_comparison": {
+      "passed": false,
+      "evidence": ""
+    },
+    "restore_copy_open_and_verify": {
+      "passed": false,
+      "evidence": ""
+    },
+    "retention_wrong_receipt_rejected": {
+      "passed": false,
+      "evidence": ""
+    },
+    "video_only_delete_after_backup": {
+      "passed": false,
+      "evidence": ""
+    },
+    "report_only_reopen_export": {
+      "passed": false,
+      "evidence": ""
+    },
+    "invalid_model_preserves_old": {
+      "passed": false,
+      "evidence": ""
+    },
+    "battle_diagnostics_and_dataset_refuse_unreviewed": {
+      "passed": false,
+      "evidence": ""
+    }
+  },
+  "note": "Example only. Test exact APK and PC revision, never mark untested checks passed. AI accuracy and production signing separate."
+}
