@@ -62,3 +62,12 @@ Frequent lines/timestamps support phase calibration, not automatic turn inferenc
 
 ### Alpha8.3 counter regression
 Reject /4 HP candidates with the additional exact EAssault Vest alias or exclusively ASCII digit labels (e.g. 9). The rule is deliberately limited to denominator 4, including numeric nicknames in that case; other HP ratios remain candidates. Compare reports uses the same predicate. Raw opt-in OCR trace remains available for review. Do not infer a turn from the gap between messages. This is a targeted heuristic, not a measured improvement in OCR accuracy.
+
+### Phase calibration from Android diagnostics (PC-only)
+Requires a report and opt-in .ocr.json trace from the same analysis run. Review original video, keep private text local, do not delete pilot videos. First generate an empty label template:
+    python data_manager/phase_calibration.py template "C:\path\match.ocr.json" --report "C:\path\match.json" --output data_manager/local/phase-labels.json
+Add windows to the template, each with start_ms, end_ms (exclusive), phase ("selection", "execution" or "other"), reviewed:true and evidence describing independently reviewed video. Leave ambiguous transitions unlabelled. Include at least two eligible samples per phase. Do not label initial team selection or mandatory replacements as ordinary move selection. Discover sample-exclusive text:
+    python data_manager/phase_calibration.py discover "C:\path\match.ocr.json" --report "C:\path\match.json" --labels data_manager/local/phase-labels.json --output data_manager/local/phase-markers.json
+Choose stable interface labels manually from suggestions; never blindly copy names, move text or private data. Copy phase_profile.example.json into local, replace exact phase_markers and remove example_only after calibration; regions apply only to PC video OCR. Scan (ideally a separate match) with fixed profile:
+    python data_manager/phase_calibration.py scan "C:\path\holdout.ocr.json" --report "C:\path\holdout.json" --profile data_manager/local/phase.json --output data_manager/local/phase-candidates.json
+Optional --labels with independently reviewed windows for this same holdout trace evaluates frame-level precision/recall/F1. At least two consecutive unambiguous frames required by default; missing/clipped/ambiguous frames break a run. Outputs are candidates, never turns, no changes to original report or archive. Metrics on calibration source are not independent. Omitted trace frames cannot be evaluated; report truncation. No actual marker profile or real phase accuracy yet.

@@ -58,3 +58,5 @@
 - alpha8.2: opt-in bounded raw OCR text trace, separate export/deletion and run-bound frequent-line audit; no automatic turn inference.
 
 - alpha8.3: extend narrow /4 selection-counter filter to observed EAssault Vest alias and ASCII numeric-only labels. Keep other low HP ratios and raw opt-in trace; no turn guessing.
+
+- alpha8.3 quality: trace-bound manual phase windows, exact marker discovery and stable phase candidates with optional held-out frame metrics; PC-only, no numbered turn inference or real calibration yet.
