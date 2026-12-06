@@ -12,13 +12,19 @@ data class HudReading(val name: String, val hp: HpReading, val evidence: String)
 object RecognitionRules {
     private val knownMoves = listOf("Dragon Energy","Dual Wingbeat","Tailwind","Sticky Web","Wide Guard",
         "Toxic Spikes","Sucker Punch","Protect","Shadow Ball","Fake Out","Trick Room","Earthquake",
-        "Rock Slide","Heat Wave","Grassy Glide","Dragon Claw")
+        "Rock Slide","Heat Wave","Grassy Glide","Dragon Claw","Electro Ball")
     fun normalizeMove(raw: String): String {
         val clean=raw.trim().trimEnd('!','.','|')
+        // Exact OCR alias observed in a reviewed debugging sample; no arbitrary fuzzy matching.
+        if(clean.equals("Electro Bal",true))return "Electro Ball"
         return knownMoves.firstOrNull { it.equals(clean,true) } ?:
             knownMoves.firstOrNull { clean.length==it.length+1 && clean.last() in listOf('l','I','1') &&
                 clean.dropLast(1).equals(it,true) } ?: clean
     }
+    // The pre-battle selection counter 0/4 ... 4/4 was paired with an item label.
+    // Narrow rejection: do not reject all small HP ratios or assign an item to a Pokémon.
+    fun isSelectionCounter(label:String,reading:HpReading):Boolean =
+        reading.maximum==4 && label.trim().lowercase(Locale.ROOT) in setOf("assault vest","assaut vest")
     fun hp(text: String): HpReading? {
         val ratio=Regex("""^(\d{1,4})\s*/\s*(\d{1,4})$""").matchEntire(text.trim())
         if(ratio!=null) {
@@ -53,6 +59,7 @@ object RecognitionRules {
                 if(abs(number.x-second.x)+abs(number.y-second.y) -
                     (abs(number.x-best.x)+abs(number.y-best.y)) < 0.025) return@mapNotNull null
             }
+            if(isSelectionCounter(best.text,h))return@mapNotNull null
             HudReading(best.text,h,best.text+" "+number.text)
         }.distinct()
     }

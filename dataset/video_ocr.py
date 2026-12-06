@@ -15,6 +15,7 @@ RULES=[
  ("MOVE",re.compile(r"^"+NAME+r"\s+(?:used|ha usato|usa)\s+(.{1,65}?)[!.]?$",re.I)),
  ("FAINT",re.compile(r"^"+NAME+r"\s+(?:fainted|è esausto|è esausta|va KO)[!.]?$",re.I)),
  ("SWITCH_IN",re.compile(r"^(?:Go[!,]?|Vai[!,]?)\s+"+NAME+r"[!.]?$",re.I)),
+ ("SWITCH_IN",re.compile(r"^.{1,48}?\s+(?:sent out|manda in campo|ha mandato in campo)\s+"+NAME+r"[!.]?$",re.I)),
  ("SWITCH_OUT",re.compile(r"^"+NAME+r"[,!]?\s+(?:come back|rientra)[!.]?$",re.I)),
  ("HP_OBSERVATION",re.compile(r"^"+NAME+r"\s+(\d{1,4}\s*/\s*\d{1,4}|\d{1,3}\s*%)$",re.I))]
 TURN=re.compile(r"^(?:turn|turno)\s*[:#]?\s*(\d{1,3})[!.]?$",re.I)
@@ -24,6 +25,13 @@ def hp(raw):
         n=int(s[:-1]);return (n,None,None) if 0<=n<=100 else None
     a,b=map(int,s.split("/"))
     return (int(100*a/b+0.5),a,b) if b>0 and 0<=a<=b else None
+
+def normalize_move(raw):
+    clean=raw.strip().rstrip("!.|")
+    return "Electro Ball" if clean.casefold() in ("electro bal","electro ball") else clean
+
+def selection_counter(name,reading):
+    return reading is not None and reading[2]==4 and name.casefold() in ("assault vest","assaut vest")
 
 class Parser:
     def __init__(self):
@@ -51,16 +59,20 @@ class Parser:
                 prefix=re.match(r"^(?:the opposing|opposing|il nemico|l'avversario)\s+",name,re.I)
                 side="opponent" if prefix else None
                 if prefix:name=name[prefix.end():]
-                move=m[2].strip() if kind=="MOVE" else None
+                if kind=="SWITCH_IN" and not prefix and re.match(r"^(?:go[!,]?|vai[!,]?)\s+",line,re.I):side="own"
+                move=normalize_move(m[2]) if kind=="MOVE" else None
                 reading=hp(m[2]) if kind=="HP_OBSERVATION" else None
-                if kind=="HP_OBSERVATION" and reading is None:continue
-            key=(effective,kind,(name or "").casefold(),(move or "").casefold(),side,reading)
-            prev=self.seen.get(key);self.seen[key]=ts
-            if prev is not None and ts-prev<=2500:continue
-            result.append({"timestamp_ms":ts,"turn":effective,"type":kind,"pokemon":name,"species":None,
-                "move":move,"side":side,"hp_percent":reading[0] if reading else None,
-                "hp_current":reading[1] if reading else None,"hp_max":reading[2] if reading else None,
-                "review_required":True,"turn_source":source,"evidence":line})
+                if kind=="HP_OBSERVATION" and (reading is None or selection_counter(name,reading)):continue
+            pair=re.split(r"\s+and\s+",name,flags=re.I) if kind=="SWITCH_IN" else [name]
+            names=pair if len(pair)==2 and all(pair) and pair[0]!=pair[1] else [name]
+            for label in names:
+                key=(effective,kind,(label or "").casefold(),(move or "").casefold(),side,reading)
+                prev=self.seen.get(key);self.seen[key]=ts
+                if prev is not None and ts-prev<=2500:continue
+                result.append({"timestamp_ms":ts,"turn":effective,"type":kind,"pokemon":label,"species":None,
+                    "move":move,"side":side,"hp_percent":reading[0] if reading else None,
+                    "hp_current":reading[1] if reading else None,"hp_max":reading[2] if reading else None,
+                    "review_required":True,"turn_source":source,"evidence":line})
         return result
 
 def crop_filter(region):

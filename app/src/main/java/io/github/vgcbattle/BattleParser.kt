@@ -63,25 +63,36 @@ class BattleParser {
         }
         lastSeen.entries.removeAll { timestampMs - it.value > 2500 }
         normalized.forEach { line ->
-            val candidate = parse(line, timestampMs, effectiveTurn, source) ?: return@forEach
+            for(candidate in parse(line, timestampMs, effectiveTurn, source)) {
             val key = listOf(candidate.type, candidate.turn, candidate.pokemon?.lowercase(Locale.ROOT),
                 candidate.move?.lowercase(Locale.ROOT), candidate.hp,candidate.hpCurrent,candidate.hpMax,candidate.side).joinToString("|")
             val previous = lastSeen.put(key, timestampMs)
             if (previous == null || timestampMs - previous > 2500) events += candidate
+            }
         }
         return events
     }
 
-    private fun parse(line: String, time: Long, t: Int?, source: String): BattleEvent? {
+    private fun parse(line: String, time: Long, t: Int?, source: String): List<BattleEvent> {
         for ((type, regex) in patterns) {
             val m = regex.matchEntire(line) ?: continue
             val pokemon = m.groupValues[1].replace(Regex("""^(?:the opposing|opposing|il nemico|l'avversario)\s+""", options), "").trim()
             val hp = if (type == EventType.HP_OBSERVATION) RecognitionRules.hp(m.groupValues[2]) else null
-            if (type == EventType.HP_OBSERVATION && hp == null) continue
-            val side = if (m.groupValues[1] != pokemon) "opponent" else null
-            return BattleEvent(time, t, type, pokemon, if (type == EventType.MOVE) RecognitionRules.normalizeMove(m.groupValues[2]) else null,
-                hp?.percent, line, source, side=side, hpCurrent=hp?.current, hpMax=hp?.maximum)
+            if (type == EventType.HP_OBSERVATION && (hp == null || RecognitionRules.isSelectionCounter(pokemon,hp))) continue
+            val ownEntry = type==EventType.SWITCH_IN && Regex("""^(?:go[!,]?|vai[!,]?|avanti[!,]?)\s+""",options).containsMatchIn(line)
+            val side = when {
+                m.groupValues[1].trim()!=pokemon -> "opponent"
+                ownEntry -> "own"
+                else -> null
+            }
+            // Double send-outs are candidate pairs; preserve nicknames and full OCR evidence.
+            val pair = if(type==EventType.SWITCH_IN) pokemon.split(Regex("""\s+and\s+""",options)) else listOf(pokemon)
+            val names=if(pair.size==2&&pair.all{it.isNotBlank()}&&pair[0]!=pair[1])pair else listOf(pokemon)
+            return names.map { label ->
+                BattleEvent(time,t,type,label,if(type==EventType.MOVE) RecognitionRules.normalizeMove(m.groupValues[2]) else null,
+                    hp?.percent,line,source,side=side,hpCurrent=hp?.current,hpMax=hp?.maximum)
+            }
         }
-        return null
+        return emptyList()
     }
 }

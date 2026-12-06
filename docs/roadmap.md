@@ -52,3 +52,5 @@
 - alpha8: checksum-wrapped empirical model import; neural deployment and real-data evaluation pending.
 
 - alpha8 quality pilot: read-only source-bound OCR diagnostics, independent gold windows and detailed error benchmark. Real recordings needed before parser calibration or beta acceptance.
+
+- alpha8.1: targeted OCR regression rules for item selection 0/4 counter, exact Electro Bal alias and double send-out candidates on Android/PC. No real precision measurement; turns and ambiguous nicknames remain open. No user report or video committed.
