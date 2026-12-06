@@ -85,6 +85,8 @@ class AnalysisActivity : Activity() {
         if (!file.isFile) return
         val report = runCatching { JSONObject(file.readText()) }.getOrElse { text("Report illeggibile", 16f); return }
         val events = report.optJSONArray("events") ?: run { text("Registro privo di eventi validi",16f); return }
+        text("Parser del registro: "+report.optString("parser_revision","precedente / ignoto"),13f)
+        text("Diagnostica: "+if(report.optBoolean("ocr_trace_requested")&&AnalysisWorker.traceFile(this,name).isFile) "presente (verifica associazione in export)" else "assente; abilita prima della rianalisi",13f)
         if(hasVideo)button("Replay / correggi eventi") {
             startActivity(Intent(this, ReplayActivity::class.java).putExtra("match", name))
         }
@@ -106,6 +108,15 @@ class AnalysisActivity : Activity() {
                     startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
                         addCategory(Intent.CATEGORY_OPENABLE);type="application/json";putExtra(Intent.EXTRA_TITLE,traceFile.name)
                     },95)
+                }.show()
+        }
+        if(report.optBoolean("ocr_trace_requested")&&traceFile.isFile)button("Esporta registro + diagnostica (ZIP)"){
+            AlertDialog.Builder(this).setTitle("Esportare coppia diagnostica?")
+                .setMessage("Solo JSON e testo OCR, senza video. Il testo può contenere informazioni private: verifica prima di condividere.")
+                .setNegativeButton("Annulla",null).setPositiveButton("Esporta"){_,_->
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
+                        addCategory(Intent.CATEGORY_OPENABLE);type="application/zip";putExtra(Intent.EXTRA_TITLE,name.removeSuffix(".mp4")+".diagnostics.zip")
+                    },96)
                 }.show()
         }
         if(traceFile.isFile)button("Elimina diagnostica OCR"){
@@ -156,6 +167,35 @@ class AnalysisActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode==96&&resultCode==RESULT_OK){
+            val uri=data?.data?:return
+            val app=applicationContext
+            val match=name
+            Thread{
+                val outcome=runCatching{
+                    val rf=AnalysisWorker.reportFile(app,match)
+                    val tf=AnalysisWorker.traceFile(app,match)
+                    require(rf.length() in 1L..8_000_000L&&tf.length() in 1L..OcrTrace.MAX_BYTES.toLong())
+                    val reportRaw=rf.readBytes();val traceRaw=tf.readBytes()
+                    require(reportRaw.size<=8_000_000&&traceRaw.size<=OcrTrace.MAX_BYTES)
+                    val report=JSONObject(reportRaw.toString(Charsets.UTF_8));val trace=JSONObject(traceRaw.toString(Charsets.UTF_8))
+                    require(report.getString("match_id")==match.removeSuffix(".mp4")&&
+                        trace.getString("match_id")==report.getString("match_id")&&report.getBoolean("ocr_trace_requested")&&
+                        trace.getString("analysis_id")==report.getString("analysis_id")&&trace.getLong("duration_ms")==report.getLong("duration_ms")){
+                        "Diagnostica non associata al registro attuale"
+                    }
+                    java.util.zip.ZipOutputStream(requireNotNull(app.contentResolver.openOutputStream(uri))).use{zip->
+                        for((filename,raw) in listOf("report.json" to reportRaw,"trace.ocr.json" to traceRaw)){
+                            zip.putNextEntry(java.util.zip.ZipEntry(filename));zip.write(raw);zip.closeEntry()
+                        }
+                    }
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post{
+                    Toast.makeText(app,if(outcome.isSuccess)"Coppia diagnostica esportata" else "Esportazione fallita: "+(outcome.exceptionOrNull()?.message?:"errore"),Toast.LENGTH_LONG).show()
+                }
+            }.start()
+            return
+        }
         if(requestCode==95&&resultCode==RESULT_OK){
             val uri=data?.data?:return
             val app=applicationContext

@@ -78,3 +78,7 @@
 - Phase calibration: use trace/report from same analysis, independently review selection/execution/other windows, choose markers on calibration match and freeze profile before testing another match. Report abstentions, confusion and per-phase metrics; verify turn boundaries separately. No inferred turn should enter training.
 
 - Turn review: verify original video, use nonoverlapping chronological reviewed windows; confirm unknown unreviewed events only, preserve other labels and original report. Reject wrong source hash, conflicts and regressive turns. Derived JSON stays local until a separate reviewed import workflow exists.
+
+## 2.0.0-beta technical gate
+- Verify Android upgrade without data loss and paired diagnostics ZIP (same run, only two JSONs, no video; mismatched IDs reject). Verify all original recorder features on device.
+- Run battle pipeline on reviewed and raw real reports. Check no future identity evidence, ambiguous aliases, missing transitions, HP net changes rather than damage, exact text candidates, speed ties/priority/Trick Room and abstention. Do not copy diagnostics to training rows. Review real annotation and independent held-out sessions, measure OCR/phase/turn precision separately. No stable acceptance until actual video and device checks, backup and recovery verified.

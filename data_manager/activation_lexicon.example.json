@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "item": [
+    "Sitrus Berry"
+  ],
+  "ability": [
+    "Intimidate"
+  ],
+  "note": "Illustrative only; verify exact Champions UI vocabulary in your trace before removing example_only."
+}

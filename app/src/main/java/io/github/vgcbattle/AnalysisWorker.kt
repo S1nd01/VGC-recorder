@@ -102,7 +102,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                 put("schema_version", 2)
                 put("analysis_id",analysisId)
                 put("ocr_trace_requested",trace!=null)
-                put("parser_revision","2.0.0-alpha8.3")
+                put("parser_revision","2.0.0-beta")
                 put("match_id", name.removeSuffix(".mp4"))
                 put("platform", "Pokemon Champions")
                 put("duration_ms", duration)

@@ -7,6 +7,7 @@ from video_ocr import selection_counter
 
 def hp_analysis(events,state):
     membership=state["event_membership"];last={};changes=[];observations=[];repeated=0;excluded=[]
+    frame_counts=Counter((membership.get(e["event_id"]),e["timestamp_ms"]) for e in events if e["type"]=="HP_OBSERVATION" and membership.get(e["event_id"]))
     for e in events:
         if e["type"]!="HP_OBSERVATION":continue
         if selection_counter(e["pokemon"] or "",(e["hp_percent"],e["hp_current"],e["hp_max"])):
@@ -17,10 +18,10 @@ def hp_analysis(events,state):
         row["entry_event_id"]=key
         observations.append(row)
         if not key or not e["reviewed"] or e["hp_percent"] is None:continue
+        if frame_counts[(key,e["timestamp_ms"])]>1:
+            last.pop(key,None);continue
         old=last.get(key);last[key]=e
         if old is None:continue
-        if old["timestamp_ms"]==e["timestamp_ms"]: # conflicting same-frame readings are not a change
-            last.pop(key,None);continue
         if old["hp_max"]!=e["hp_max"]:continue
         if old["hp_current"] is not None and e["hp_current"] is not None:
             delta=e["hp_current"]-old["hp_current"];unit="hp"
