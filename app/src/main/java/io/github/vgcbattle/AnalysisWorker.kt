@@ -19,6 +19,11 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
     companion object {
         const val MATCH = "match"
         const val STEP_MS = 1000L
+        const val TRACE = "ocr_trace"
+        fun traceFile(context:Context,name:String):File {
+            require(validName(name))
+            return File(File(context.filesDir,"ocr-diagnostics").apply{mkdirs()},name.removeSuffix(".mp4")+".ocr.json")
+        }
         fun validName(name: String) = name.matches(Regex("""match-[A-Za-z0-9_-]+\.mp4"""))
         fun workName(name: String) = "analysis:$name"
         fun reportFile(context: Context, name: String): File {
@@ -40,6 +45,8 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
             require(duration > 0)
             require(duration <= 60 * 60 * 1000L) { "Video oltre 60 minuti non supportato" }
             val parser = BattleParser()
+            val analysisId=java.util.UUID.randomUUID().toString()
+            val trace=if(inputData.getBoolean(TRACE,false))OcrTrace() else null
             val events = JSONArray()
             var frames = 0
             var missed = 0
@@ -47,7 +54,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
             while (time < duration) {
                 if (isStopped || !source.isFile) return Result.failure()
                 val bitmap = retriever.getFrameAtTime(time * 1000, MediaMetadataRetriever.OPTION_CLOSEST)
-                if (bitmap == null) missed++ else {
+                if (bitmap == null) {missed++;trace?.add(time,null)} else {
                     val task = recognizer.process(InputImage.fromBitmap(bitmap, 0))
                     try {
                         val recognized = Tasks.await(task, 30, TimeUnit.SECONDS)
@@ -60,6 +67,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                                 HudText(l.text,box.exactCenterX()/bitmap.width.toDouble(),
                                     box.exactCenterY()/bitmap.height.toDouble(),box.width()/bitmap.width.toDouble(),box.height()/bitmap.height.toDouble())
                             }) else emptyList()
+                        trace?.add(time,rawLines)
                         val lines=rawLines+hud.map { it.evidence }
                         parser.ingest(time, lines).forEach { e ->
                             events.put(JSONObject().apply {
@@ -92,6 +100,9 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
             if (isStopped || !source.isFile) return Result.failure()
             val report = JSONObject().apply {
                 put("schema_version", 2)
+                put("analysis_id",analysisId)
+                put("ocr_trace_requested",trace!=null)
+                put("parser_revision","2.0.0-alpha8.2")
                 put("match_id", name.removeSuffix(".mp4"))
                 put("platform", "Pokemon Champions")
                 put("duration_ms", duration)
@@ -100,6 +111,12 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                 put("frames_missing", missed)
                 put("status", "needs_review")
                 put("events", events)
+            }
+            if(trace!=null){
+                val ta=AtomicFile(traceFile(applicationContext,name))
+                val stream=ta.startWrite()
+                try {stream.write(trace.encode(name.removeSuffix(".mp4"),analysisId,duration,STEP_MS));ta.finishWrite(stream)}
+                catch(e:Exception){ta.failWrite(stream);throw e}
             }
             val atomic = AtomicFile(reportFile(applicationContext, name))
             val output = atomic.startWrite()
@@ -110,7 +127,8 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                 atomic.failWrite(output)
                 throw e
             }
-            if (!source.isFile) { atomic.delete(); return Result.failure() }
+            if (!source.isFile) { atomic.delete();AtomicFile(traceFile(applicationContext,name)).delete();return Result.failure() }
+            if(trace==null)AtomicFile(traceFile(applicationContext,name)).delete()
             return Result.success(workDataOf("events" to events.length()))
         } catch (e: Exception) {
             return Result.failure(workDataOf("error" to (e.message ?: "Analisi non riuscita").take(500)))

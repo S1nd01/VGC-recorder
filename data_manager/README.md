@@ -54,3 +54,8 @@ Reject the observed Assault Vest/Assaut Vest 0/4–4/4 item selection counter as
 Keep the original JSON, update Android, then reanalyze the same recording and export a second JSON before manual edits.
     python data_manager/compare_reports.py --before "C:\path\before.json" --after "C:\path\after.json" --output data_manager/local/comparison-01.json
 Both files are read-only. The output contains counts, known/unknown turns, selection counter candidates, exact move alias candidates, combined send-outs and one-to-one temporal event differences. Same ID/duration is checked, but only video verification can establish source identity. This is a regression diagnostic, not accuracy; use independent gold labels for F1.
+
+### Alpha8.2 — optional Android OCR diagnostics
+Before analyzing/reanalyzing, enable "Salva diagnostica OCR". Saves time-indexed OCR text (including lines rejected by the parser), bounded to 2 MB with clipping/omission counters. Default off, no upload. Export separately with "Esporta diagnostica OCR"; normal ZIP does not include it. Verify privacy before sharing: OCR can contain notifications, names and unrelated text. Analysis ID binds trace to its run; reanalysis without opt-in removes previous diagnostic after success. Export previous reports/traces before reanalysis. Full match deletion removes diagnostics; video-only deletion retains them.
+    python data_manager/trace_audit.py "C:\path\match.ocr.json" --report "C:\path\match.json" --output data_manager/local/trace-audit-01.json
+Frequent lines/timestamps support phase calibration, not automatic turn inference or training. Real device testing pending.

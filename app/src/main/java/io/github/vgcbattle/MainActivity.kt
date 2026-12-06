@@ -29,7 +29,7 @@ class MainActivity : Activity() {
         root = VgcUi.column(this)
         VgcUi.install(this, ScrollView(this).apply { addView(root); setFillViewport(true) })
         VgcUi.add(this,root,VgcUi.label(this,"VGC Battle Analyzer",26f),2)
-        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  2.0.0 ALPHA8.1",13f,true))
+        VgcUi.add(this,root,VgcUi.label(this,"CHAMPIONS  ·  2.0.0 ALPHA8.2",13f,true))
         VgcUi.add(this,root,VgcUi.label(this,if (RecordingService.running) "● Registrazione attiva" else if (RecordingService.starting) "Avvio registrazione…" else "Pronto per registrare",18f))
         if(retentionBusy){VgcUi.add(this,root,VgcUi.label(this,"Verifica ricevuta in corso. Non chiudere l’app.",16f));button("Aggiorna"){render()};return}
         button("Avvia registrazione") {
@@ -76,6 +76,7 @@ class MainActivity : Activity() {
                             androidx.work.WorkManager.getInstance(this).cancelUniqueWork(AnalysisWorker.workName(file.name))
                             AnalysisWorker.reportFile(this, file.name).delete()
                             DamageActivity.scenarioFile(this, file.name).delete()
+                            android.util.AtomicFile(AnalysisWorker.traceFile(this,file.name)).delete()
                         }; render() }.show()
                 }.show()
             }

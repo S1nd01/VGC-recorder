@@ -71,3 +71,6 @@
 
 ## Alpha8 quality pilot
 - Use uncorrected Android ZIPs. Inspect and annotate independent complete gold windows, compare OCR on same source hash. Preserve holdout match; report per-type counts, precision/recall/F1 and correct turn/side over all known gold, including misses. Do not equate diagnostic coverage or synthetic tests with actual precision. Keep videos until review and future calibration needs resolved.
+
+## Alpha8.2
+- Confirm default analysis saves no trace; opt in, verify IDs, timestamps, size limit, export and separate deletion. Reanalysis without opt-in removes previous trace after success. Failed reanalysis must not export mismatched trace. Normal ZIP unchanged. Review private OCR text before sharing.

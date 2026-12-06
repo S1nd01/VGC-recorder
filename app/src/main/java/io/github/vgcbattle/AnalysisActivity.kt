@@ -18,6 +18,7 @@ class AnalysisActivity : Activity() {
     private lateinit var live: androidx.lifecycle.LiveData<List<WorkInfo>>
     private var info: WorkInfo? = null
     private var eventFilter = EventFilter()
+    private var traceEnabled=false
     private val observer = Observer<List<WorkInfo>> { list ->
         info = list?.firstOrNull { !it.state.isFinished } ?: list?.lastOrNull()
         render()
@@ -26,6 +27,7 @@ class AnalysisActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         eventFilter = EventFilterUi.restore(savedInstanceState)
+        traceEnabled=savedInstanceState?.getBoolean("traceEnabled",false)?:false
         name = intent.getStringExtra("match") ?: ""
         if (!AnalysisWorker.validName(name)) { finish(); return }
         manager = WorkManager.getInstance(this)
@@ -35,7 +37,7 @@ class AnalysisActivity : Activity() {
     }
 
     override fun onSaveInstanceState(outState:Bundle) {
-        EventFilterUi.save(outState,eventFilter);super.onSaveInstanceState(outState)
+        EventFilterUi.save(outState,eventFilter);outState.putBoolean("traceEnabled",traceEnabled);super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
@@ -63,6 +65,11 @@ class AnalysisActivity : Activity() {
         val file = AnalysisWorker.reportFile(this, name)
         val hasVideo=File(File(filesDir,"matches"),name).isFile
         if(!hasVideo)text("Video rimosso: registro conservato. Rianalisi e replay video non disponibili.",14f)
+        if(hasVideo)VgcUi.add(this,root,CheckBox(this).apply{
+            text="Salva diagnostica OCR (opzionale, max 2 MB; può includere testo privato)"
+            isChecked=traceEnabled
+            setOnCheckedChangeListener{_,checked->traceEnabled=checked}
+        })
         if(hasVideo)button(if (file.isFile) "Rianalizza (sostituisce il report)" else "Analizza video") {
             if (RecordingService.running || RecordingService.starting) {
                 Toast.makeText(this, "Termina prima la registrazione", Toast.LENGTH_SHORT).show()
@@ -90,6 +97,20 @@ class AnalysisActivity : Activity() {
                 type = "application/json"
                 putExtra(Intent.EXTRA_TITLE, file.name)
             }, 91)
+        }
+        val traceFile=AnalysisWorker.traceFile(this,name)
+        if(report.optBoolean("ocr_trace_requested")&&traceFile.isFile)button("Esporta diagnostica OCR"){
+            AlertDialog.Builder(this).setTitle("Esportare testo OCR grezzo?")
+                .setMessage("Può contenere notifiche, nomi o altro testo privato. Verifica prima di condividere. Non è un dataset di training.")
+                .setNegativeButton("Annulla",null).setPositiveButton("Esporta"){_,_->
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
+                        addCategory(Intent.CATEGORY_OPENABLE);type="application/json";putExtra(Intent.EXTRA_TITLE,traceFile.name)
+                    },95)
+                }.show()
+        }
+        if(traceFile.isFile)button("Elimina diagnostica OCR"){
+            AlertDialog.Builder(this).setMessage("Eliminare solo il testo diagnostico? Video e registro restano.")
+                .setNegativeButton("Annulla",null).setPositiveButton("Elimina"){_,_->android.util.AtomicFile(traceFile).delete();render()}.show()
         }
         if(hasVideo)button("Esporta pacchetto PC (ZIP)") {
             if(RecordingService.running||RecordingService.starting){Toast.makeText(this,"Termina la registrazione",Toast.LENGTH_SHORT).show();return@button}
@@ -121,7 +142,8 @@ class AnalysisActivity : Activity() {
             Toast.makeText(this,"Termina prima la registrazione",Toast.LENGTH_SHORT).show(); return
         }
         val request = OneTimeWorkRequest.Builder(AnalysisWorker::class.java)
-            .setInputData(workDataOf(AnalysisWorker.MATCH to name)).build()
+            .setInputData(workDataOf(AnalysisWorker.MATCH to name,AnalysisWorker.TRACE to traceEnabled)).build()
+        traceEnabled=false
         manager.enqueueUniqueWork(AnalysisWorker.workName(name), ExistingWorkPolicy.KEEP, request)
         text("Analisi richiesta", 16f)
     }
@@ -134,6 +156,28 @@ class AnalysisActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode==95&&resultCode==RESULT_OK){
+            val uri=data?.data?:return
+            val app=applicationContext
+            val match=name
+            Thread{
+                val outcome=runCatching{
+                    val file=AnalysisWorker.traceFile(app,match)
+                    val rf=AnalysisWorker.reportFile(app,match)
+                    require(file.length() in 1L..OcrTrace.MAX_BYTES.toLong()&&rf.length() in 1L..8_000_000L)
+                    val raw=file.readBytes();require(raw.size<=OcrTrace.MAX_BYTES)
+                    val trace=JSONObject(raw.toString(Charsets.UTF_8))
+                    val report=JSONObject(rf.readText())
+                    require(trace.getString("match_id")==match.removeSuffix(".mp4")&&
+                        report.getBoolean("ocr_trace_requested")&&trace.getString("analysis_id")==report.getString("analysis_id")){"Diagnostica non associata al registro attuale"}
+                    requireNotNull(app.contentResolver.openOutputStream(uri)).use{it.write(raw)}
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post{
+                    Toast.makeText(app,if(outcome.isSuccess)"Diagnostica esportata" else "Esportazione fallita: "+(outcome.exceptionOrNull()?.message?:"errore"),Toast.LENGTH_LONG).show()
+                }
+            }.start()
+            return
+        }
         if(requestCode==94&&resultCode==RESULT_OK){
             val uri=data?.data?:return
             val app=applicationContext
