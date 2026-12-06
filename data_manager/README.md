@@ -49,3 +49,8 @@ Optional --candidate data_manager/local/pc-ocr.json compares PC OCR generated fr
 
 ### Alpha8.1 targeted OCR corrections
 Reject the observed Assault Vest/Assaut Vest 0/4–4/4 item selection counter as HP, normalize exact Electro Bal alias to Electro Ball before deduplication, separate two labels in English double send-out messages and mark explicit Go!/Vai! as candidate own side. Preserve raw evidence for retained events; do not infer species, opponent side for arbitrary trainer messages or turns. These narrow rules are based on observed OCR text, not independently annotated video. Keep original reports before reanalysis; reanalysis replaces the active report. Validate on independent recordings, especially nicknames containing 'and'. No full-match accuracy is claimed.
+
+### Compare old and new Android OCR reports
+Keep the original JSON, update Android, then reanalyze the same recording and export a second JSON before manual edits.
+    python data_manager/compare_reports.py --before "C:\path\before.json" --after "C:\path\after.json" --output data_manager/local/comparison-01.json
+Both files are read-only. The output contains counts, known/unknown turns, selection counter candidates, exact move alias candidates, combined send-outs and one-to-one temporal event differences. Same ID/duration is checked, but only video verification can establish source identity. This is a regression diagnostic, not accuracy; use independent gold labels for F1.
