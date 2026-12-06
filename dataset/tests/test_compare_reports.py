@@ -25,3 +25,9 @@ class CompareReportsTests(unittest.TestCase):
         self.assertEqual(compare_reports(report([]),report([]))["matched"],0)
         with self.assertRaises(ValueError):compare_reports(report([]),dict(report([]),match_id="match-other"))
         with self.assertRaises(ValueError):compare_reports(report([]),dict(report([]),duration_ms=9999))
+
+    def test_counter_diagnostics_include_new_variants(self):
+        rows=[{"timestamp_ms":i*1000,"type":"HP_OBSERVATION","pokemon":name,"hp_percent":100,"hp_current":4,"hp_max":4,"review_required":True} for i,name in enumerate(["EAssault Vest","9","Pokemon"])]
+        r=compare_reports(report(rows),report(rows[2:]))
+        self.assertEqual(r["before"]["selection_counter_candidates"],2)
+        self.assertEqual(r["after"]["selection_counter_candidates"],0)

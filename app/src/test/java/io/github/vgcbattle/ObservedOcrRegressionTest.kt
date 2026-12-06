@@ -27,4 +27,13 @@ class ObservedOcrRegressionTest {
         val e=BattleParser().ingest(0,listOf("Gorchomp 105/185","Archalvdon 49%"))
         assertEquals(listOf("Gorchomp","Archalvdon"),e.map{it.pokemon})
     }
+
+    @Test fun newCounterVariantsKeepOtherSmallRatios(){
+        val p=BattleParser()
+        assertTrue(p.ingest(5000,listOf("EAssault Vest 0/4","9 4/4","12 1/4")).isEmpty())
+        assertEquals(listOf(4,157,1),p.ingest(6000,listOf("Pokemon 1/4","9 100/157","Shedinja 1/1")).map{it.hpMax})
+        val hp=HudText("0/4",0.30,0.94,0.06,0.02)
+        val label=HudText("EAssault Vest",0.30,0.90,0.08,0.02)
+        assertTrue(RecognitionRules.hud(listOf(hp,label)).isEmpty())
+    }
 }

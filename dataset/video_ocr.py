@@ -31,7 +31,7 @@ def normalize_move(raw):
     return "Electro Ball" if clean.casefold() in ("electro bal","electro ball") else clean
 
 def selection_counter(name,reading):
-    return reading is not None and reading[2]==4 and name.casefold() in ("assault vest","assaut vest")
+    return reading is not None and reading[2]==4 and (name.strip().casefold() in ("assault vest","assaut vest","eassault vest") or re.fullmatch(r"[0-9]+",name.strip()) is not None)
 
 class Parser:
     def __init__(self):

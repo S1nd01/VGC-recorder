@@ -24,7 +24,7 @@ object RecognitionRules {
     // The pre-battle selection counter 0/4 ... 4/4 was paired with an item label.
     // Narrow rejection: do not reject all small HP ratios or assign an item to a Pokémon.
     fun isSelectionCounter(label:String,reading:HpReading):Boolean =
-        reading.maximum==4 && label.trim().lowercase(Locale.ROOT) in setOf("assault vest","assaut vest")
+        reading.maximum==4 && (label.trim().lowercase(Locale.ROOT) in setOf("assault vest","assaut vest","eassault vest") || label.trim().matches(Regex("[0-9]+")))
     fun hp(text: String): HpReading? {
         val ratio=Regex("""^(\d{1,4})\s*/\s*(\d{1,4})$""").matchEntire(text.trim())
         if(ratio!=null) {

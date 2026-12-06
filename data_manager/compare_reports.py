@@ -6,6 +6,7 @@ from archive import LOCAL,MAX_JSON,decode,encode,digest,require,integer
 from build_dataset import convert_report
 from quality_audit import inspect
 from ocr_benchmark import signature
+from video_ocr import selection_counter
 
 def compare_reports(before,after,tolerance=1500):
     require(integer(tolerance) and 0<=tolerance<=10000,"invalid tolerance")
@@ -15,7 +16,7 @@ def compare_reports(before,after,tolerance=1500):
     a=convert_report(before,duration);b=convert_report(after,duration)
     def summary(report,events):
         result=inspect(report)
-        result["selection_counter_candidates"]=sum(e["type"]=="HP_OBSERVATION" and e["hp_max"]==4 and (e["pokemon"] or "").casefold() in ("assault vest","assaut vest") for e in events)
+        result["selection_counter_candidates"]=sum(e["type"]=="HP_OBSERVATION" and selection_counter(e["pokemon"] or "",(e["hp_percent"],e["hp_current"],e["hp_max"])) for e in events)
         result["electro_bal_candidates"]=sum(e["type"]=="MOVE" and (e["move"] or "").casefold()=="electro bal" for e in events)
         result["combined_sendout_candidates"]=sum(e["type"]=="SWITCH_IN" and " and " in (e["pokemon"] or "").casefold() for e in events)
         return result

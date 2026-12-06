@@ -39,3 +39,9 @@ class OcrTests(unittest.TestCase):
         events=p.ingest(63000,["Go! Regieleki and Sneasler the Gourmet!"])
         self.assertEqual([x["pokemon"] for x in events],["Regieleki","Sneasler the Gourmet"])
         self.assertTrue(all(x["side"]=="own" and x["review_required"] for x in events))
+
+    def test_new_selection_counter_variants(self):
+        p=Parser()
+        self.assertEqual(p.ingest(5000,["EAssault Vest 0/4","9 4/4","12 1/4"]),[])
+        rows=p.ingest(6000,["Pokemon 1/4","9 100/157","Shedinja 1/1"])
+        self.assertEqual([x["hp_max"] for x in rows],[4,157,1])

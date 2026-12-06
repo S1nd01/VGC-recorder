@@ -56,3 +56,5 @@
 - alpha8.1: targeted OCR regression rules for item selection 0/4 counter, exact Electro Bal alias and double send-out candidates on Android/PC. No real precision measurement; turns and ambiguous nicknames remain open. No user report or video committed.
 
 - alpha8.2: opt-in bounded raw OCR text trace, separate export/deletion and run-bound frequent-line audit; no automatic turn inference.
+
+- alpha8.3: extend narrow /4 selection-counter filter to observed EAssault Vest alias and ASCII numeric-only labels. Keep other low HP ratios and raw opt-in trace; no turn guessing.
