@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "vgc_practice_cases",
+  "cases": [
+    {
+      "id": "example",
+      "reviewed": false,
+      "evidence": "Replace with verified replay context",
+      "regulation": "m-c",
+      "game_version": "1",
+      "species": "garchomp",
+      "opponents": [
+        "gengar",
+        "incineroar"
+      ],
+      "hp_percent": 70,
+      "legal_actions": [
+        "move:protect",
+        "move:earthquake"
+      ]
+    }
+  ]
+}
