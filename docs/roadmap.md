@@ -60,3 +60,5 @@
 - alpha8.3: extend narrow /4 selection-counter filter to observed EAssault Vest alias and ASCII numeric-only labels. Keep other low HP ratios and raw opt-in trace; no turn guessing.
 
 - alpha8.3 quality: trace-bound manual phase windows, exact marker discovery and stable phase candidates with optional held-out frame metrics; PC-only, no numbered turn inference or real calibration yet.
+
+- alpha8.3 quality: hash-bound manual turn review, optional unnumbered phase hints, separate derived report; legacy JSON supported, no automatic turn numbering or training promotion.

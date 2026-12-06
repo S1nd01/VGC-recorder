@@ -76,3 +76,5 @@
 - Confirm default analysis saves no trace; opt in, verify IDs, timestamps, size limit, export and separate deletion. Reanalysis without opt-in removes previous trace after success. Failed reanalysis must not export mismatched trace. Normal ZIP unchanged. Review private OCR text before sharing.
 
 - Phase calibration: use trace/report from same analysis, independently review selection/execution/other windows, choose markers on calibration match and freeze profile before testing another match. Report abstentions, confusion and per-phase metrics; verify turn boundaries separately. No inferred turn should enter training.
+
+- Turn review: verify original video, use nonoverlapping chronological reviewed windows; confirm unknown unreviewed events only, preserve other labels and original report. Reject wrong source hash, conflicts and regressive turns. Derived JSON stays local until a separate reviewed import workflow exists.
