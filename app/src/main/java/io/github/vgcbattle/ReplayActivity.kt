@@ -145,6 +145,16 @@ class ReplayActivity : Activity() {
                 Toast.makeText(this,"Controlla turno, tempo e HP",Toast.LENGTH_SHORT).show(); return@setOnClickListener
             }
             val e = JSONObject(old.toString()).apply {
+                if(isNull("event_uid"))put("event_uid",java.util.UUID.randomUUID().toString())
+                if(index==null)put("event_source","manual")
+                else if(isNull("event_source"))put("event_source","legacy_unknown")
+                if(index!=null&&isNull("original_event")){
+                    val origin=JSONObject(old.toString())
+                    origin.remove("original_event")
+                    put("original_event",origin)
+                }
+                put("review_source","manual")
+                put("hp_source",if(h.isNotEmpty()||reading!=null)"manual" else JSONObject.NULL)
                 put("timestamp_ms",ts); put("turn",t.toIntOrNull() ?: JSONObject.NULL)
                 put("type",type.selectedItem.toString()); put("pokemon",mon.text.toString().trim().ifBlank { "" })
                 put("move",move.text.toString().trim()); put("target",target.text.toString().trim())
@@ -177,6 +187,9 @@ class ReplayActivity : Activity() {
             var count=0
             rows.forEach { e ->
                 if(e.optBoolean("review_required",true)&&e.isNull("turn")&&e.optLong("timestamp_ms") in a*1000 until b*1000) {
+                    if(e.isNull("event_uid"))e.put("event_uid",java.util.UUID.randomUUID().toString())
+                    if(e.isNull("event_source"))e.put("event_source","legacy_unknown")
+                    if(e.isNull("original_event"))e.put("original_event",JSONObject(e.toString()))
                     e.put("turn",t);e.put("turn_source","manual_interval");count++
                 }
             }

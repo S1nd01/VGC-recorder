@@ -19,6 +19,8 @@ class AnalysisActivity : Activity() {
     private var info: WorkInfo? = null
     private var eventFilter = EventFilter()
     private var traceEnabled=false
+    private var analystMetadata=JSONObject()
+    private var analystIncludeTrace=false
     private val observer = Observer<List<WorkInfo>> { list ->
         info = list?.firstOrNull { !it.state.isFinished } ?: list?.lastOrNull()
         render()
@@ -28,6 +30,8 @@ class AnalysisActivity : Activity() {
         super.onCreate(savedInstanceState)
         eventFilter = EventFilterUi.restore(savedInstanceState)
         traceEnabled=savedInstanceState?.getBoolean("traceEnabled",false)?:false
+        analystMetadata=runCatching{JSONObject(savedInstanceState?.getString("analystMetadata")?:"{}")}.getOrDefault(JSONObject())
+        analystIncludeTrace=savedInstanceState?.getBoolean("analystIncludeTrace",false)?:false
         name = intent.getStringExtra("match") ?: ""
         if (!AnalysisWorker.validName(name)) { finish(); return }
         manager = WorkManager.getInstance(this)
@@ -37,7 +41,8 @@ class AnalysisActivity : Activity() {
     }
 
     override fun onSaveInstanceState(outState:Bundle) {
-        EventFilterUi.save(outState,eventFilter);outState.putBoolean("traceEnabled",traceEnabled);super.onSaveInstanceState(outState)
+        EventFilterUi.save(outState,eventFilter);outState.putBoolean("traceEnabled",traceEnabled)
+        outState.putString("analystMetadata",analystMetadata.toString());outState.putBoolean("analystIncludeTrace",analystIncludeTrace);super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
@@ -100,6 +105,7 @@ class AnalysisActivity : Activity() {
                 putExtra(Intent.EXTRA_TITLE, file.name)
             }, 91)
         }
+        button("Esporta JSON Analyst (senza video)") { analystExportDialog(report) }
         val traceFile=AnalysisWorker.traceFile(this,name)
         if(report.optBoolean("ocr_trace_requested")&&traceFile.isFile)button("Esporta diagnostica OCR"){
             AlertDialog.Builder(this).setTitle("Esportare testo OCR grezzo?")
@@ -148,6 +154,45 @@ class AnalysisActivity : Activity() {
         }
     }
 
+    private fun analystExportDialog(report:JSONObject){
+        val form=VgcUi.column(this)
+        fun field(title:String,key:String):EditText{
+            form.addView(VgcUi.label(this,title))
+            return EditText(this).apply{
+                isSingleLine=true
+                setText(if(analystMetadata.isNull(key))"" else analystMetadata.optString(key))
+                filters=arrayOf(android.text.InputFilter.LengthFilter(80))
+                form.addView(this)
+            }
+        }
+        val reg=field("Regolamento (se verificato)","regulation")
+        val patch=field("Versione del gioco (se verificata)","game_version")
+        form.addView(VgcUi.label(this,"Esito verificato"))
+        val choices=listOf("unknown","win","loss","draw")
+        val outcome=Spinner(this).apply{
+            adapter=ArrayAdapter(this@AnalysisActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Ignoto","Vittoria","Sconfitta","Pareggio"))
+            setSelection(choices.indexOf(analystMetadata.optString("result")).coerceAtLeast(0));form.addView(this)
+        }
+        val trace=CheckBox(this).apply{
+            text="Includi diagnostica OCR (può contenere testo privato)"
+            isChecked=false
+            isEnabled=report.optBoolean("ocr_trace_requested")&&AnalysisWorker.traceFile(this@AnalysisActivity,name).isFile
+            form.addView(this)
+        }
+        AlertDialog.Builder(this).setTitle("Export Analyst")
+            .setMessage("Inserisci solo informazioni verificate; lascia vuoti i dati sconosciuti. Include registro e scenari di danno, non il video. Non certifica la qualità per il training.")
+            .setView(ScrollView(this).apply{addView(form)})
+            .setNegativeButton("Annulla",null).setPositiveButton("Esporta"){_,_->
+                fun value(s:String):Any=s.trim().ifBlank{""}.let{if(it.isEmpty())JSONObject.NULL else it}
+                analystMetadata=JSONObject().put("source","user_declared").put("regulation",value(reg.text.toString()))
+                    .put("game_version",value(patch.text.toString())).put("result",if(outcome.selectedItemPosition==0)JSONObject.NULL else choices[outcome.selectedItemPosition])
+                analystIncludeTrace=trace.isChecked
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply{
+                    addCategory(Intent.CATEGORY_OPENABLE);type="application/json";putExtra(Intent.EXTRA_TITLE,name.removeSuffix(".mp4")+".analyst.json")
+                },97)
+            }.show()
+    }
+
     private fun enqueueAnalysis() {
         if (RecordingService.running || RecordingService.starting) {
             Toast.makeText(this,"Termina prima la registrazione",Toast.LENGTH_SHORT).show(); return
@@ -167,6 +212,25 @@ class AnalysisActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode==97&&resultCode==RESULT_OK){
+            val uri=data?.data?:return
+            val app=applicationContext
+            val match=name
+            val meta=JSONObject(analystMetadata.toString())
+            val include=analystIncludeTrace
+            analystIncludeTrace=false
+            Thread{
+                val outcome=runCatching{
+                    require(WorkManager.getInstance(app).getWorkInfosForUniqueWork(AnalysisWorker.workName(match)).get().all{it.state.isFinished}){"Analisi in corso"}
+                    val raw=AnalystExport.build(app,match,include,meta)
+                    requireNotNull(app.contentResolver.openOutputStream(uri)).use{it.write(raw)}
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post{
+                    Toast.makeText(app,if(outcome.isSuccess)"Export Analyst salvato" else "Esportazione fallita: "+(outcome.exceptionOrNull()?.message?:"errore"),Toast.LENGTH_LONG).show()
+                }
+            }.start()
+            return
+        }
         if(requestCode==96&&resultCode==RESULT_OK){
             val uri=data?.data?:return
             val app=applicationContext

@@ -71,10 +71,15 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                         val lines=rawLines+hud.map { it.evidence }
                         parser.ingest(time, lines).forEach { e ->
                             events.put(JSONObject().apply {
+                                put("event_uid",java.util.UUID.randomUUID().toString())
+                                put("event_source","ocr")
                                 put("timestamp_ms", e.timestampMs)
                                 put("turn", e.turn ?: JSONObject.NULL)
                                 put("type", e.type.name)
                                 put("pokemon", e.pokemon ?: JSONObject.NULL)
+                                put("species",JSONObject.NULL)
+                                put("target",JSONObject.NULL)
+                                put("target_species",JSONObject.NULL)
                                 put("move", e.move ?: JSONObject.NULL)
                                 put("hp_percent", e.hp ?: JSONObject.NULL)
                                 put("hp_current", e.hpCurrent ?: JSONObject.NULL)
@@ -102,7 +107,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : Worker(contex
                 put("schema_version", 2)
                 put("analysis_id",analysisId)
                 put("ocr_trace_requested",trace!=null)
-                put("parser_revision","3.0.0-alpha1")
+                put("parser_revision","3.0.0-alpha1.1")
                 put("match_id", name.removeSuffix(".mp4"))
                 put("platform", "Pokemon Champions")
                 put("duration_ms", duration)

@@ -88,3 +88,6 @@
 
 ## 3.0.0-alpha1
 - Verify update over RC1 with data preserved. Import genuine neural package, compare manual scores with Python, restart, reject corrupt package and wrong scope/duplicate choices, preserve empirical model and prior neural model. Do not use during capture. Check turn cycle proposals against independently reviewed video; no guessed numbering. Practice cases require verified context and legal choices; no actual online battle or outcome. Synthetic fixtures are not real model metrics.
+
+## Alpha1.1 Analyst JSON
+- Reanalyze a preserved video, confirm event_uid uniqueness, correct an event and assign an interval; UID stays unchanged, original snapshot retained, event review not promoted by interval. Legacy report stays exportable. Export Analyst JSON with unknown metadata, then verified metadata; test default trace exclusion, explicit inclusion, mismatched trace rejection and damage export. Validate on PC and compare extracted bytes to original. No video in export, no deletion receipt or training eligibility. Device collaudo pending.

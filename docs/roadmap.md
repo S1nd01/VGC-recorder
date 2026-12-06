@@ -74,3 +74,7 @@
 - 2.2 development: deterministic personal MLP training reproduction and checksum package; real model still requires reviewed decisions.
 - 2.3 development: Android offline neural scoring with exact regulation/patch and manually supplied legal choices, separate from empirical model; no neural batch review yet.
 - 3.0.0-alpha1: offline single-slot practice agent; no full doubles simulator, account login, Showdown integration, joint targets or reinforcement learning. RC1 remains unaccepted on device; no stable 2.0 or 3.0 tag.
+
+## Analyst Studio direction (JSON-only host)
+- 3.0.0-alpha1.1: strengthen Android reports with stable per-analysis event UIDs, original event snapshot on manual correction, explicit provenance and optional user-declared regulation/patch/result. Single JSON Analyst export preserves exact report/damage and opt-in trace bytes with SHA-256; bounded PC validator and legacy support. No video upload or JSON-only SQLite import yet. Keep old ZIP workflow intact; no automatic deletion.
+- Next: JSON-only revision archive, local Docker host and event timeline (no video player), annotations, analysis and ML laboratory. AI analyst takes priority over autonomous player. Species images are presentation assets, not training identity labels.
