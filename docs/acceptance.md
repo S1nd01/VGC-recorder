@@ -85,3 +85,6 @@
 
 ## 2.0.0-rc1
 - Complete docs/release_2_acceptance.example.json for actual device and PC revision. Test manifest diagnostic pair, legacy beta pair, wrong run/hash, unexpected ZIP entries; archive audit, exact logical backup comparison, open a separate recovered copy; receipt and report-only behavior. Use disposable test copies for deletion/corruption. Keep pilot videos and independent backups. Do not equate synthetic tests or declared acceptance with accuracy, physical backup independence or production signing.
+
+## 3.0.0-alpha1
+- Verify update over RC1 with data preserved. Import genuine neural package, compare manual scores with Python, restart, reject corrupt package and wrong scope/duplicate choices, preserve empirical model and prior neural model. Do not use during capture. Check turn cycle proposals against independently reviewed video; no guessed numbering. Practice cases require verified context and legal choices; no actual online battle or outcome. Synthetic fixtures are not real model metrics.

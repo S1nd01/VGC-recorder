@@ -41,3 +41,11 @@ class NeuralDeploymentTests(unittest.TestCase):
         r=propose(trace,{"schema_version":1,"phase_markers":{"selection":["Choose"],"execution":["Resolve"]}})
         self.assertEqual(len(r["cycles"]),1)
         self.assertIsNone(r["cycles"][0]["turn"])
+
+    def test_python_parity_fixture(self):
+        import neural_policy
+        model={"w":[[((i*64+j)%17-8)/100 for j in range(64)] for i in range(16)],"b":[(i-8)/100 for i in range(16)],"v":[(i-7)/100 for i in range(16)]}
+        row={"species":"garchomp","opponents":["gengar","incineroar"],"hp_percent":70,"legal_actions":["move:protect","move:earthquake"]}
+        a,x,_,p=neural_policy.distribution(model,row)
+        self.assertEqual(x[0],[14,15,16,19,26,33,47])
+        self.assertAlmostEqual(p[1],0.5023926139256158,12)

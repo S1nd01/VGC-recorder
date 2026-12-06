@@ -68,3 +68,9 @@
 - 2.0.0-beta (technical): Android version bump, visible report revision and paired JSON diagnostic export. Real phase/turn calibration, full device acceptance, legal decision validation and actual held-out training remain gates before RC/stable.
 
 - 2.0.0-rc1: technical release candidate with diagnostic ZIP checksums, bounded PC pair validation, read-only archive/index audit and logical backup comparison, exact-APK declared acceptance. Device/recovery/real accuracy gates open; not stable.
+
+## 3.x experimental competitive AI
+- 2.1 development: unnumbered selection/execution cycle proposals from calibrated traces; no verified turn inference.
+- 2.2 development: deterministic personal MLP training reproduction and checksum package; real model still requires reviewed decisions.
+- 2.3 development: Android offline neural scoring with exact regulation/patch and manually supplied legal choices, separate from empirical model; no neural batch review yet.
+- 3.0.0-alpha1: offline single-slot practice agent; no full doubles simulator, account login, Showdown integration, joint targets or reinforcement learning. RC1 remains unaccepted on device; no stable 2.0 or 3.0 tag.

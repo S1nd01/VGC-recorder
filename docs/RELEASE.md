@@ -24,3 +24,6 @@ Internal debug candidate, versionCode 24. Scope: recorder and local data manager
 3. Validate declared evidence:
     python scripts/check_release_2.py --acceptance data_manager/local/release-2.json --commit (git rev-parse HEAD) --apk app/build/outputs/apk/debug/app-debug.apk
 4. Separately verify real held-out OCR/phase/turn metrics and real training dataset before claiming AI quality. No automatic stable tag or production signing.
+
+# 3.0.0-alpha1
+Experimental debug candidate, versionCode 25. This supersedes the development branch only, not a validated stable release. Preserve the 2.0 RC APK and data. Android neural scoring is post-match only and imports a separate checked package. The offline practice agent is not a game simulator or connected bot. Real annotated data, device acceptance and independent evaluation remain mandatory.

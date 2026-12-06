@@ -11,6 +11,8 @@ import java.util.Locale
 class MlReviewActivity:Activity() {
     private var counts:Map<String,Map<String,Int>>?=null
     private var minimum=5
+    private var neural:NeuralPolicy?=null
+    private lateinit var neuralStatus:TextView
     private lateinit var status:TextView
     private lateinit var result:TextView
     private lateinit var match:String
@@ -32,7 +34,16 @@ class MlReviewActivity:Activity() {
         VgcUi.add(this,root,VgcUi.button(this,"Rimuovi modello locale") {
             android.util.AtomicFile(modelFile()).delete();counts=null;status.text="Modello non caricato";result.text="";batchText=null;batchReportHash=null
         })
-        VgcUi.add(this,root,VgcUi.label(this,"Revisione automatica delle decisioni annotate",18f))
+        neuralStatus=VgcUi.label(this,"Rete neurale non caricata")
+        VgcUi.add(this,root,neuralStatus)
+        VgcUi.add(this,root,VgcUi.button(this,"Importa pacchetto neurale") {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="application/json";addCategory(Intent.CATEGORY_OPENABLE)},54)
+        })
+        VgcUi.add(this,root,VgcUi.button(this,"Rimuovi rete neurale locale") {
+            android.util.AtomicFile(neuralFile()).delete();neural=null
+            neuralStatus.text="Rete neurale non caricata";result.text=""
+        })
+        VgcUi.add(this,root,VgcUi.label(this,"Revisione automatica delle decisioni annotate (statistica)",18f))
         VgcUi.add(this,root,VgcUi.label(this,"Importa un pacchetto generato sul PC per lo stesso match. Non ricostruisce le azioni legali dal video.",14f,true))
         VgcUi.add(this,root,VgcUi.button(this,"Importa pacchetto di revisione") {
             if(counts==null){status.text="Importa prima un modello.";return@button}
@@ -73,15 +84,45 @@ class MlReviewActivity:Activity() {
                     "\nFrequenze condizionate alle azioni osservate tra quelle inserite, non raccomandazioni ottimali."
             }.getOrElse{"Dati non validi: "+(it.message?:"controllare i campi")}
         })
+        VgcUi.add(this,root,VgcUi.button(this,"Confronta con rete neurale") {
+            if(RecordingService.running||RecordingService.starting)return@button
+            val model=neural
+            if(model==null||!confirmed.isChecked){result.text="Importa il pacchetto neurale e verifica i dati.";return@button}
+            result.text=runCatching {
+                val ranking=model.rank(reg.text.toString(),version.text.toString(),species.text.toString(),
+                    listOf(opp1.text.toString(),opp2.text.toString()),requireNotNull(hp.text.toString().toIntOrNull()),
+                    legal.text.toString().lines().filter{it.isNotBlank()})
+                ranking.joinToString("\n"){it.action+" · "+String.format(Locale.ROOT,"%.1f%%",it.probability*100)}+
+                    "\nProbabilità di imitazione, non di vittoria. Nessuna legalità dedotta dal gioco."
+            }.getOrElse{"Dati non validi: "+(it.message?:"controlla i campi")}
+        })
         VgcUi.add(this,root,result)
+        if(neuralFile().isFile)runCatching{
+            require(neuralFile().length()<=12_000_000)
+            neural=NeuralPackage.parse(neuralFile().readBytes())
+            neuralStatus.text="Rete neurale locale caricata (sperimentale)"
+        }.onFailure{neuralStatus.text="Pacchetto neurale locale non valido"}
         if(modelFile().isFile) runCatching { require(modelFile().length()<=8_000_000);loadModel(modelFile().readBytes()) }.onFailure { status.text="Modello locale non valido; importane uno nuovo." }
     }
+    private fun neuralFile()=java.io.File(filesDir,"neural-package.json")
     private fun modelFile()=java.io.File(filesDir,"policy-model.json")
     override fun onResume(){super.onResume();if((RecordingService.running || RecordingService.starting))finish()}
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
         super.onActivityResult(requestCode,resultCode,data)
         if(resultCode!=RESULT_OK||RecordingService.running||RecordingService.starting)return
         val uri=data?.data?:return
+        if(requestCode==54){
+            try{
+                val raw=readBounded(uri,12_000_000)
+                val validated=NeuralPackage.parse(raw)
+                val atomic=android.util.AtomicFile(neuralFile())
+                val out=atomic.startWrite()
+                try{out.write(raw);atomic.finishWrite(out)}catch(e:Exception){atomic.failWrite(out);throw e}
+                neural=validated;result.text=""
+                neuralStatus.text="Rete neurale importata · checksum verificato, provenienza non certificata"
+            }catch(e:Exception){neuralStatus.text="Importazione rifiutata, modello precedente invariato: "+(e.message?:"pacchetto non valido")}
+            return
+        }
         if(requestCode==53){
             val text=batchText?:return
             if(!reportUnchanged()){status.text="Registro modificato: rigenera il confronto.";batchText=null;batchReportHash=null;return}

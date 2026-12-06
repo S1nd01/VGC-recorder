@@ -95,3 +95,13 @@ Verifies fixed ZIP names and bounds, run ID and timing; RC1 manifest includes SH
     python data_manager/archive_integrity.py --output data_manager/local/integrity-01.json
     python data_manager/archive_integrity.py --backup data_manager/local/backup-01.sqlite3 --output data_manager/local/backup-check-01.json
 Read-only snapshot checks SQLite, foreign keys, report/manifest/damage hashes and normalized indexes. Backup comparison requires exact logical table contents, including facts. Does not verify video bytes, independent physical storage or truth of labels. Recreate an up-to-date backup if source changed, test recovery on a separate copy. No automatic restore or deletion.
+
+
+### 3.0.0-alpha1 experimental AI
+    python data_manager/turn_candidates.py "C:\path\match.diagnostics.zip" --profile data_manager/local/phase.json --output data_manager/local/turn-cycles.json
+Requires calibrated profile. Cycles are candidate selections/executions, not numbered turns.
+Train only from validated personal annotations using train_personal.py (same-patch, distinct sessions); current trainer records deterministic settings. Then:
+    python data_manager/neural_package.py --model data_manager/local/run-01/neural.json --rows data_manager/local/run-01/rows.jsonl --output data_manager/local/neural-package.json
+Replays training and validates hash, architecture, split and parameters (bounded 8 MB input, 50k rows). Earlier model files without settings need retraining. Recomputed metrics are imitation metrics, not win probability; checksum is unsigned. Android ML Coach: import neural package separately, provide verified pre-action context and two to ten legal single-slot choices, confirm, then "Confronta con rete neurale". No live use; empirical import/batch review unchanged.
+    python data_manager/practice_agent.py --package data_manager/local/neural-package.json --cases data_manager/local/practice-cases.json --output data_manager/local/practice-results.json
+Copy practice_cases.example.json and replace illustrative data with reviewed cases and evidence. Agent chooses among supplied legal single-slot actions; no actual simulator, targets, joint choices, network or Showdown login. No real model supplied. All user data and model outputs remain local.
