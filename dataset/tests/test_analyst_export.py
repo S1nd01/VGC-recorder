@@ -50,3 +50,18 @@ class AnalystExportTests(unittest.TestCase):
         self.assertTrue(validate(raw(obj))[1]["ocr_trace_present"])
         trace["analysis_id"]="different";obj["documents"]["ocr_trace"]=document(raw(trace))
         with self.assertRaises(ValueError):validate(raw(obj))
+
+    def test_competitive_context_requires_evidence(self):
+        r=report()
+        r["events"][0]["competitive_context"]={"source":"user_declared","item_observed":"Sitrus Berry",
+            "ability_observed":None,"effective_speed":None,"field_state":"Tailwind","evidence":"Synthetic reviewed annotation"}
+        self.assertEqual(validate(raw(envelope(r)))[1]["competitive_contexts_including_deleted"],1)
+        r["events"][0]["competitive_context"]["evidence"]=""
+        with self.assertRaises(ValueError):validate(raw(envelope(r)))
+    def test_deletion_history_not_counted_as_active_event(self):
+        r=report();r["deleted_events"]=[{"source":"manual_delete","event":r["events"].pop()}]
+        info=validate(raw(envelope(r)))[1]
+        self.assertEqual(info["deleted_events"],1)
+        self.assertEqual(info["quality"]["events"],0)
+        r["events"].append(r["deleted_events"][0]["event"])
+        with self.assertRaises(ValueError):validate(raw(envelope(r)))

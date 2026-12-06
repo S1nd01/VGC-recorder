@@ -135,6 +135,13 @@ class ReplayActivity : Activity() {
         val hpRatio=field("HP assoluti (es. 155/155)",if(value("hp_current").isNotBlank()&&value("hp_max").isNotBlank()) value("hp_current")+"/"+value("hp_max") else "")
         val sides = listOf("unknown","own","opponent")
         val side = Spinner(this).apply { adapter = ArrayAdapter(this@ReplayActivity,android.R.layout.simple_spinner_dropdown_item,sides); setSelection(sides.indexOf(value("side")).coerceAtLeast(0)); form.addView(this) }
+        val context=old.optJSONObject("competitive_context")
+        fun contextValue(key:String)=if(context==null||context.isNull(key))"" else context.optString(key)
+        val item=field("Strumento osservato del Pokémon (se noto)",contextValue("item_observed"))
+        val ability=field("Abilità osservata del Pokémon (se nota)",contextValue("ability_observed"))
+        val speed=field("Velocità effettiva esatta (solo se verificata)",contextValue("effective_speed"))
+        val fieldState=field("Condizioni del campo osservate",contextValue("field_state"))
+        val notes=field("Evidenza delle informazioni competitive",contextValue("evidence"))
         val dialog = AlertDialog.Builder(this).setTitle("Evento verificato manualmente").setView(ScrollView(this).apply { addView(form) }).setNegativeButton("Annulla",null).setPositiveButton("Salva",null).create()
         dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val t = turn.text.toString().trim(); val h = hp.text.toString().trim(); val ts = time.text.toString().toLongOrNull()
@@ -144,7 +151,24 @@ class ReplayActivity : Activity() {
             if (ts == null || ts < 0 || ts >= report.optLong("duration_ms",Long.MAX_VALUE) || (t.isNotEmpty() && (t.toIntOrNull() ?: 0) <= 0) || (h.isNotEmpty() && (h.toIntOrNull() ?: -1) !in 0..100)) {
                 Toast.makeText(this,"Controlla turno, tempo e HP",Toast.LENGTH_SHORT).show(); return@setOnClickListener
             }
+            val itemText=item.text.toString().trim();val abilityText=ability.text.toString().trim()
+            val speedText=speed.text.toString().trim();val fieldText=fieldState.text.toString().trim()
+            val evidence=notes.text.toString().trim()
+            val hasContext=listOf(itemText,abilityText,speedText,fieldText).any{it.isNotEmpty()}
+            val exactSpeed=speedText.toIntOrNull()
+            if((speedText.isNotEmpty()&&(exactSpeed==null||exactSpeed<=0))||
+                listOf(itemText,abilityText).any{it.length>100}||fieldText.length>500||evidence.length>2000||
+                (hasContext&&evidence.isEmpty())){
+                Toast.makeText(this,"Controlla i dati competitivi e inserisci la loro evidenza",Toast.LENGTH_LONG).show();return@setOnClickListener
+            }
             val e = JSONObject(old.toString()).apply {
+                if(hasContext)put("competitive_context",JSONObject().put("source","user_declared")
+                    .put("item_observed",if(itemText.isEmpty())JSONObject.NULL else itemText)
+                    .put("ability_observed",if(abilityText.isEmpty())JSONObject.NULL else abilityText)
+                    .put("effective_speed",exactSpeed?:JSONObject.NULL)
+                    .put("field_state",if(fieldText.isEmpty())JSONObject.NULL else fieldText)
+                    .put("evidence",evidence))
+                else remove("competitive_context")
                 if(isNull("event_uid"))put("event_uid",java.util.UUID.randomUUID().toString())
                 if(index==null)put("event_source","manual")
                 else if(isNull("event_source"))put("event_source","legacy_unknown")
@@ -201,14 +225,23 @@ class ReplayActivity : Activity() {
     private fun change(index: Int?, replacement: JSONObject?): Boolean {
         val list = (0 until events.length()).filter { it != index }.map { events.getJSONObject(it) }.toMutableList()
         replacement?.let { list.add(it) }
-        return saveEvents(list)
+        val deleted=if(index!=null&&replacement==null)events.getJSONObject(index) else null
+        return saveEvents(list,deleted)
     }
-    private fun saveEvents(list: List<JSONObject>):Boolean {
+    private fun saveEvents(list: List<JSONObject>,deleted:JSONObject?=null):Boolean {
         val next = JSONObject(report.toString()).put("events",JSONArray(list.sortedBy { it.optLong("timestamp_ms") }))
         val atomic = AtomicFile(AnalysisWorker.reportFile(this,name))
         return try {
+            if(deleted!=null){
+                val tombstones=next.optJSONArray("deleted_events")?:JSONArray().also{next.put("deleted_events",it)}
+                val snapshot=JSONObject(deleted.toString())
+                if(snapshot.isNull("event_uid"))snapshot.put("event_uid",java.util.UUID.randomUUID().toString())
+                tombstones.put(JSONObject().put("source","manual_delete").put("event",snapshot))
+            }
+            val bytes=next.toString(2).toByteArray(Charsets.UTF_8)
+            require(bytes.size<=8_000_000){"Registro troppo grande"}
             val output = atomic.startWrite()
-            try { output.write(next.toString(2).toByteArray()); atomic.finishWrite(output) } catch(e: Exception) { atomic.failWrite(output); throw e }
+            try { output.write(bytes); atomic.finishWrite(output) } catch(e: Exception) { atomic.failWrite(output); throw e }
             report = next; render(); true
         } catch(e: Exception) { Toast.makeText(this,"Salvataggio non riuscito",Toast.LENGTH_LONG).show(); false }
     }

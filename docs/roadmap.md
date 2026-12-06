@@ -78,3 +78,5 @@
 ## Analyst Studio direction (JSON-only host)
 - 3.0.0-alpha1.1: strengthen Android reports with stable per-analysis event UIDs, original event snapshot on manual correction, explicit provenance and optional user-declared regulation/patch/result. Single JSON Analyst export preserves exact report/damage and opt-in trace bytes with SHA-256; bounded PC validator and legacy support. No video upload or JSON-only SQLite import yet. Keep old ZIP workflow intact; no automatic deletion.
 - Next: JSON-only revision archive, local Docker host and event timeline (no video player), annotations, analysis and ML laboratory. AI analyst takes priority over autonomous player. Species images are presentation assets, not training identity labels.
+
+- JSON hardening follow-up: optional evidence-backed user-declared competitive context and manual deletion tombstones, no automatic inference of held items, abilities or exact speed.

@@ -91,3 +91,5 @@
 
 ## Alpha1.1 Analyst JSON
 - Reanalyze a preserved video, confirm event_uid uniqueness, correct an event and assign an interval; UID stays unchanged, original snapshot retained, event review not promoted by interval. Legacy report stays exportable. Export Analyst JSON with unknown metadata, then verified metadata; test default trace exclusion, explicit inclusion, mismatched trace rejection and damage export. Validate on PC and compare extracted bytes to original. No video in export, no deletion receipt or training eligibility. Device collaudo pending.
+
+- Verify competitive context editor with blank and filled fields, refuse missing evidence/invalid exact speed; deletion tombstone retained and excluded from active event count; duplicate UID rejected. Reanalysis replaces report/history; export beforehand.

@@ -1,5 +1,5 @@
 """Validate JSON-only Analyst snapshots and legacy reports. No video or database writes."""
-import argparse,re,uuid
+import argparse,re
 from pathlib import Path
 from archive import LOCAL,MAX_JSON,decode,encode,digest,require,integer
 from turn_review import read_report
@@ -40,8 +40,10 @@ def validate(raw):
         require(len(raw)<=MAX_JSON,"legacy report too large")
         report,events=read_report(raw);parts={"report":raw};legacy=True
     require(re.fullmatch(r"match-[A-Za-z0-9_-]+",report["match_id"]) is not None,"invalid match ID")
-    ids=set();missing=0
-    for e in report["events"]:
+    ids=set();missing=0;contexts=0
+    deleted=report.get("deleted_events",[])
+    require(isinstance(deleted,list) and len(deleted)<=100000 and all(isinstance(d,dict) and d.get("source")=="manual_delete" and isinstance(d.get("event"),dict) for d in deleted),"invalid deletion history")
+    for e in report["events"]+[d["event"] for d in deleted]:
         uid=e.get("event_uid")
         if uid is None:missing+=1
         else:
@@ -50,10 +52,20 @@ def validate(raw):
         require(e.get("event_source") in (None,"ocr","manual","legacy_unknown"),"invalid event source")
         origin=e.get("original_event")
         require(origin is None or isinstance(origin,dict) and "original_event" not in origin,"invalid original event")
+        context=e.get("competitive_context")
+        if context is not None:
+            require(isinstance(context,dict) and set(context)=={"source","item_observed","ability_observed","effective_speed","field_state","evidence"} and context["source"]=="user_declared","invalid competitive context")
+            require(isinstance(context["evidence"],str) and 0<len(context["evidence"].strip())<=2000,"competitive context evidence required")
+            for k,limit in (("item_observed",100),("ability_observed",100),("field_state",500)):
+                require(context[k] is None or isinstance(context[k],str) and 0<len(context[k].strip())<=limit,"invalid context text")
+            require(context["effective_speed"] is None or integer(context["effective_speed"]) and context["effective_speed"]>0,"invalid exact speed")
+            require(any(context[k] is not None for k in ("item_observed","ability_observed","effective_speed","field_state")),"empty competitive context")
+            contexts+=1
     quality=inspect(report)
     return parts,{"schema_version":1,"kind":"vgc_analyst_validation","match_id":report["match_id"],
         "analysis_id":report.get("analysis_id"),"report_sha256":digest(parts["report"]),"export_sha256":digest(raw),
         "legacy_report":legacy,"metadata":meta,"event_uids":len(ids),"events_without_uid":missing,"quality":quality,
+        "deleted_events":len(deleted),"competitive_contexts_including_deleted":contexts,
         "documents":{k:{"size":len(v),"sha256":digest(v)} for k,v in parts.items()},
         "ocr_trace_present":trace is not None,"training_eligible":False,
         "note":"Structural validation, not proof of authenticity, completeness, match uniqueness or accuracy. User-declared metadata is not independently verified. Existing training IDs are report-local indices; event_uid is stable within a revised analysis, not across reanalysis."}
