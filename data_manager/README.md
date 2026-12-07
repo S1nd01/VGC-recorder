@@ -113,3 +113,17 @@ Android "Esporta JSON Analyst (senza video)" exports a versioned vgc_analyst_exp
 Validates and extracts exact JSON bytes locally; old standalone reports also accepted with missing fields reported, never invented. Newly OCR-generated event_uid is unique within analysis and preserved on edit/reordering; original_event keeps first pre-edit snapshot. Legacy edits get new UID if absent; reanalysis generates new UIDs, old pipeline event_id remains report-local index. This validator is not an SQLite importer, retention receipt, or permission to delete the source video. Keep video until relevant information is verified and independently backed up. Next phase builds a JSON-only archive, with no server video storage.
 
 Manual event editor also accepts optional competitive_context: observed item/ability, exact verified effective speed (not deduced from action order), observed field state, mandatory evidence. Source is user_declared, not a simulator or ML label. Manually deleted events are retained in deleted_events as tombstones and excluded from active timeline/training. Validator checks context and duplicate UIDs across active/deleted events. Reanalysis still replaces report/history; export prior revision first. No complete revision history before this update; legacy unknowns remain unknown.
+
+
+### JSON-only Analyst archive and Studio read model
+The separate analyst.sqlite3 archive never needs an MP4. It does not replace or migrate the old video-hash archive. Import legacy reports or Analyst exports, preserve raw bytes and deduplicate exact export hashes; distinct revisions remain separate. Match ID grouping is declared, not independent proof of game identity.
+    python data_manager/analyst_archive.py import "C:\path\match.analyst.json"
+    python data_manager/analyst_archive.py stats
+    python data_manager/analyst_archive.py template EXPORT_SHA --output data_manager/local/annotations-01.json
+Fill the template with reviewed data only; see docs/analyst-json.md. Store immutable annotation revisions:
+    python data_manager/analyst_archive.py annotate EXPORT_SHA data_manager/local/annotations-01.json
+    python data_manager/studio_snapshot.py EXPORT_SHA --annotation ANNOTATION_SHA --output data_manager/local/studio-01.json
+Omit --annotation when unavailable. The derived Studio JSON includes timeline, damage scenarios, structured manual teams/states/decisions and separate diagnostics. Optional --phase-profile, --field-profile and --activation-lexicon require included OCR trace; field rules need calibration (field_profile.example.json). Explicit two-frame Turn/Turno markers and selection/execution cycles are review candidates only. No forced turn numbering or field persistence. No model is trained from these files.
+    python data_manager/analyst_archive.py audit
+    python data_manager/analyst_archive.py backup data_manager/local/analyst-backup-01.sqlite3
+Keep an independent copy of the validated backup. No automatic source video deletion, no receipt for the legacy retention mechanism, no Docker host yet. Existing personal_dataset training still uses the old archive; Analyst annotations are not promoted to ML rows.

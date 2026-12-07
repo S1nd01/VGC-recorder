@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "rules": [
+    {
+      "line": "Example: Tailwind began!",
+      "condition": "tailwind",
+      "side": "own",
+      "value": true
+    }
+  ],
+  "note": "Illustrative placeholder only. Replace with exact independently reviewed Champions text, and remove example_only after calibration. No automatic side inference."
+}

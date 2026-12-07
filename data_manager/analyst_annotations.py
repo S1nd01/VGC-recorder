@@ -19,6 +19,8 @@ def template(raw):
             "training_authorized":False,"authorization_evidence":None,"session_id":None}
 def validate(raw,doc):
     report,events=read_report(raw);expected=template(raw);duration=report["duration_ms"]
+    uids=[e["event_uid"] for e in report["events"] if e.get("event_uid")]
+    require(len(uids)==len(set(uids)),"duplicate event UID")
     require(isinstance(doc,dict) and set(doc)==set(expected) and all(doc[k]==expected[k] for k in ("schema_version","kind","match_id","report_sha256")),"annotation source mismatch")
     require(type(doc["training_authorized"]) is bool and nullable_text(doc["authorization_evidence"]) and nullable_text(doc["session_id"],80),"invalid authorization/session")
     if doc["training_authorized"]:require(text(doc["authorization_evidence"]) and text(doc["session_id"],80),"authorization evidence and session required")
@@ -46,7 +48,7 @@ def validate(raw,doc):
         require(s.get("phase") in ("predecision","execution","postturn","other"),"invalid phase")
         require(isinstance(s.get("sides"),dict) and set(s["sides"])==set(SIDES),"invalid state sides")
         for side in SIDES:
-            data=s["sides"][side];slots=data.get("active")
+            data=s["sides"][side];require(isinstance(data,dict),"invalid side state");slots=data.get("active")
             require(isinstance(slots,list) and len(slots)==2 and all(isinstance(p,dict) for p in slots) and {p.get("slot") for p in slots}=={1,2},"two explicit slots required")
             seen=set()
             for p in slots:
@@ -54,6 +56,7 @@ def validate(raw,doc):
                 species=p.get("species");hp=p.get("hp_percent");cur=p.get("hp_current");maximum=p.get("hp_max")
                 require(hp is None or integer(hp) and 0<=hp<=100,"invalid HP")
                 require((cur is None and maximum is None) or integer(cur) and integer(maximum) and 0<=cur<=maximum and maximum>0,"invalid HP ratio")
+                if hp is not None and cur is not None:require(abs(hp-100*cur/maximum)<=1,"HP ratio inconsistent")
                 if p["occupancy"]!="occupied":require(all(p.get(k) is None for k in ("species","hp_percent","hp_current","hp_max","status","boosts")),"unknown/empty slot must not assert attributes")
                 if species is not None:
                     mon=token(species);require(mon not in seen and (not roster[side] or mon in roster[side] or len(roster[side])<6),"invalid active species");seen.add(mon)
@@ -89,6 +92,7 @@ def validate(raw,doc):
             require(len(set(keys))==len(keys) and chosen in keys,"chosen action absent or duplicate")
             actor=own[a["slot"]];species=actor.get("species")
             if chosen[0]!="pass":require(actor["occupancy"]=="occupied" and species is not None,"known occupied actor required")
+            if chosen[0]=="move":require(actor.get("hp_percent")!=0 and actor.get("hp_current")!=0,"fainted actor cannot choose a move")
             for kind,name,target in keys:
                 if kind=="move" and species is not None and token(species) in roster["own"]:
                     known=roster["own"][token(species)].get("moves",[])

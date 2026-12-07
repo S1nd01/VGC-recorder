@@ -80,3 +80,5 @@
 - Next: JSON-only revision archive, local Docker host and event timeline (no video player), annotations, analysis and ML laboratory. AI analyst takes priority over autonomous player. Species images are presentation assets, not training identity labels.
 
 - JSON hardening follow-up: optional evidence-backed user-declared competitive context and manual deletion tombstones, no automatic inference of held items, abilities or exact speed.
+
+- JSON contract milestone: separate immutable JSON-only archive, structured team sheets/field snapshots/joint decision annotations with targets and evidence, read-only Studio snapshot, optional calibrated OCR condition and turn candidates. Existing ML validator still separate. Next: Docker API and browser timeline/review editor. Real calibration, training bridge and device acceptance remain open.
