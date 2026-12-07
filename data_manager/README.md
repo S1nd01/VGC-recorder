@@ -127,3 +127,11 @@ Omit --annotation when unavailable. The derived Studio JSON includes timeline, d
     python data_manager/analyst_archive.py audit
     python data_manager/analyst_archive.py backup data_manager/local/analyst-backup-01.sqlite3
 Keep an independent copy of the validated backup. No automatic source video deletion, no receipt for the legacy retention mechanism, no Docker host yet. Existing personal_dataset training still uses the old archive; Analyst annotations are not promoted to ML rows.
+
+
+### JSON-only Analyst training bridge
+    python data_manager/analyst_training.py template --output data_manager/local/training-selection.json
+Fill regulation/game_version, matches (each export_sha256, annotation_sha256, game_key, identity_evidence, scope_verified:true, scope_evidence, turns), validation_sessions and test_sessions. Use actual distinct games/session groups; no video hash. Selected annotations must authorize training, include complete own six-member roster and four brought members, verified predecision active HP/species, two voluntary complete decisions with reviewed execution UID and known targets. Unknown targets, forced/pass choices and conflicting revisions are refused. Only explicitly selected turns are exported. Source labels and exact structured choices preserved; model projects target variants to single-slot move/switch names, not joint policy.
+    python data_manager/analyst_training.py prepare --selection data_manager/local/training-selection.json --output data_manager/local/analyst-ready-01
+    python data_manager/analyst_training.py train --selection data_manager/local/training-selection.json --output data_manager/local/analyst-run-01
+Requires three nonempty independent same-patch declared session groups. Generates rows, empirical and neural models, checked packages, readiness and exact selection. Train uses same deterministic MLP, recalculates package verification. No video, source mutation, automatic eligibility or value/win-probability model. Real labels, independence and rights still require human verification. Old personal archive path unchanged.

@@ -12,3 +12,6 @@ Generate using analyst_archive.py template. Do not copy illustrative values as r
 ## Derived Studio snapshot
 Read-only JSON for future GUI. Original timeline (including event_uid when available), deletion history, optional annotation revision, damage scenarios, quality/identity/field/HP diagnostics, optional field/turn/activation candidates. The original source documents are retained separately in the SQLite archive. Candidates never replace source or annotations.
 A profile's exact OCR lines are user-calibrated. No real Champions field/phase profile has yet been validated. Explicit turn labels require two consecutive unambiguous samples and increasing labels; a missing label remains unknown. No inferred numbered turn assignment.
+
+## Training selection
+Separate `vgc_analyst_training_selection` manifest selects immutable export/annotation hashes and explicitly reviewed turns, scope, distinct declared game keys and sessions. `analyst_training.py` revalidates exact sources and projects complete voluntary choices onto the existing single-slot imitation model; structured targets are retained in rows but not model features. No fabricated video SHA or automatic labels. Three declared session groups are a minimum split condition, not proof of independent games or sufficient data. Outputs remain local and separate from the archive.

@@ -35,20 +35,30 @@ def verify(model,raw):
     require(digest(raw)==model["dataset_sha256"],"dataset hash mismatch")
     rows=[decode(line) for line in raw.splitlines() if line.strip()]
     require(rows and len(rows)<=50000,"bounded nonempty dataset required")
-    seen=set();games={}
+    source=model.get("source_kind","personal")
+    require(source in ("personal","analyst_json"),"unsupported training source")
+    prefix="personal-" if source=="personal" else "analyst-json-"
+    game_prefix="personal:" if source=="personal" else "analyst-json:"
+    seen=set();games={};game_meta={};match_games={};report_games={}
     for row in rows:
         ctx=normalize_context(row,model["scope"])
         require(all(row[k]==ctx[k] for k in ctx if k not in ("opponents","legal_actions")) and
                 sorted(row["opponents"])==ctx["opponents"] and sorted(row["legal_actions"])==ctx["legal_actions"] and row["chosen"] in ctx["legal_actions"],"noncanonical row")
         session=token(row["session_id"]);game=row["game_id"]
-        require(row.get("source_kind")=="personal" and row["tournament_id"]=="personal-"+session and isinstance(game,str) and game.startswith("personal:"),"personal session identity required")
+        require(row.get("source_kind")==source and row["tournament_id"]==prefix+session and isinstance(game,str) and game.startswith(game_prefix),"session identity required")
+        if source=="analyst_json":
+            for k in ("export_sha256","annotation_sha256","report_sha256"):
+                require(isinstance(row.get(k),str) and re.fullmatch(r"[a-f0-9]{64}",row[k]),"missing Analyst source digest")
+            match=row.get("match_id");require(isinstance(match,str) and match.startswith("match-"),"missing match ID")
+            meta=tuple(row[k] for k in ("match_id","export_sha256","annotation_sha256","report_sha256"))
+            require(game_meta.setdefault(game,meta)==meta and match_games.setdefault(match,game)==game and report_games.setdefault(row["report_sha256"],game)==game,"duplicate/mixed Analyst revisions")
         require(games.setdefault(game,session)==session,"game crosses sessions")
         key=(game,row["turn"],row["slot"])
         require(integer(row["turn"]) and row["turn"]>0 and integer(row["slot"]) and row["slot"] in (1,2) and key not in seen,"duplicate or invalid decision")
         seen.add(key)
     val=model["validation_sessions"];test=model["test_sessions"]
     require(isinstance(val,list) and isinstance(test,list) and all(isinstance(s,str) for s in val+test),"invalid holdout")
-    tr,va,te=split(rows,["personal-"+v for v in val],["personal-"+v for v in test])
+    tr,va,te=split(rows,[prefix+v for v in val],[prefix+v for v in test])
     require(len(tr)==model["training_rows"] and sorted({r["session_id"] for r in tr})==model["train_sessions"],"training partition mismatch")
     settings=model.get("training_settings")
     require(isinstance(settings,dict) and set(settings)=={"epochs","lr","seed"} and integer(settings["epochs"]) and 1<=settings["epochs"]<=100 and settings["lr"]==.03 and settings["seed"]==42,"retrain with current deterministic trainer")

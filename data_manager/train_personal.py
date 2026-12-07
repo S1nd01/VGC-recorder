@@ -10,15 +10,17 @@ from train_workspace import train_validated
 from policy import split
 import neural_policy
 
-def train(rows,reg,patch,val,test,epochs=15):
+def train(rows,reg,patch,val,test,epochs=15,source_kind="personal"):
+    require(source_kind in ("personal","analyst_json"),"unsupported training source")
+    prefix="personal-" if source_kind=="personal" else "analyst-json-"
     selected=[r for r in rows if (r["regulation"],r["game_version"])==(reg,patch)]
     tr,va,te=split(selected,val,test)
     raw,empirical=train_validated(selected,reg,patch,val,test)
-    empirical["source_kind"]="personal";empirical["split_unit"]="recording_session"
+    empirical["source_kind"]=source_kind;empirical["split_unit"]="recording_session"
     net,loss=neural_policy.fit(tr,epochs)
-    neural={"schema_version":1,"kind":"champions_personal_mlp","source_kind":"personal","scope":{"regulation":reg,"game_version":patch},
+    neural={"schema_version":1,"kind":"champions_personal_mlp","source_kind":source_kind,"scope":{"regulation":reg,"game_version":patch},
             "dataset_sha256":hashlib.sha256(raw).hexdigest(),"training_rows":len(tr),"split_unit":"recording_session",
-            "train_sessions":sorted({r["session_id"] for r in tr}),"validation_sessions":[v.removeprefix("personal-") for v in val],"test_sessions":[v.removeprefix("personal-") for v in test],
+            "train_sessions":sorted({r["session_id"] for r in tr}),"validation_sessions":[v.removeprefix(prefix) for v in val],"test_sessions":[v.removeprefix(prefix) for v in test],
             "architecture":{"hashed_features":neural_policy.D,"hidden":neural_policy.H,"activation":"tanh"},
             "parameters":net,"training_settings":{"epochs":epochs,"lr":.03,"seed":42},"training_loss":loss,"metrics":{"validation":neural_policy.evaluate(net,va),"test":neural_policy.evaluate(net,te)},
             "note":"Experimental imitation model; not win probabilities or expert coaching."}
