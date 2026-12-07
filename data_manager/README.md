@@ -135,3 +135,9 @@ Fill regulation/game_version, matches (each export_sha256, annotation_sha256, ga
     python data_manager/analyst_training.py prepare --selection data_manager/local/training-selection.json --output data_manager/local/analyst-ready-01
     python data_manager/analyst_training.py train --selection data_manager/local/training-selection.json --output data_manager/local/analyst-run-01
 Requires three nonempty independent same-patch declared session groups. Generates rows, empirical and neural models, checked packages, readiness and exact selection. Train uses same deterministic MLP, recalculates package verification. No video, source mutation, automatic eligibility or value/win-probability model. Real labels, independence and rights still require human verification. Old personal archive path unchanged.
+
+
+### Portable reviewed JSON
+    python data_manager/analyst_transfer.py export EXPORT_SHA ANNOTATION_SHA --output data_manager/local/reviewed-match.json
+    python data_manager/analyst_transfer.py --db data_manager/local/second-analyst.sqlite3 import data_manager/local/reviewed-match.json
+Single JSON preserves original export and structured annotation bytes, checksums and exact revision bindings. Atomic import of both, idempotent on identical package, no video or automatic training approval. The older Android export remains the source; structured teams, states and decisions are added on PC. No need to rebuild APK for PC-only changes.

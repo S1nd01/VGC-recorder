@@ -84,3 +84,5 @@
 - JSON contract milestone: separate immutable JSON-only archive, structured team sheets/field snapshots/joint decision annotations with targets and evidence, read-only Studio snapshot, optional calibrated OCR condition and turn candidates. Existing ML validator still separate. Next: Docker API and browser timeline/review editor. Real calibration, training bridge and device acceptance remain open.
 
 - JSON-only training bridge: exact selected export/annotation revisions, explicit game/session identity and complete predecision choices; reproducible empirical/MLP packages on same-patch holdouts. No real training executed, no value model or automatic competitive judgment.
+
+- JSON contract closure: portable original export + structured annotation JSON, atomic idempotent import. Next planned work: local Docker API and editor-like browser timeline, not autonomous player. Android remains alpha1.1; no new APK changes.

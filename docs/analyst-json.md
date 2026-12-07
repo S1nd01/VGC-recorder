@@ -15,3 +15,6 @@ A profile's exact OCR lines are user-calibrated. No real Champions field/phase p
 
 ## Training selection
 Separate `vgc_analyst_training_selection` manifest selects immutable export/annotation hashes and explicitly reviewed turns, scope, distinct declared game keys and sessions. `analyst_training.py` revalidates exact sources and projects complete voluntary choices onto the existing single-slot imitation model; structured targets are retained in rows but not model features. No fabricated video SHA or automatic labels. Three declared session groups are a minimum split condition, not proof of independent games or sufficient data. Outputs remain local and separate from the archive.
+
+## Transfer contract
+`vgc_analyst_transfer` schema 1 wraps the original JSON export and one exact annotation revision as UTF-8 documents with byte count and SHA-256. Import validates both before atomic insertion; preserves source hashes. This is the portable annotated dataset unit, not a preapproved training example. No media or image assets.

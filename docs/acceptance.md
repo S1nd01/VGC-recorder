@@ -97,3 +97,5 @@
 - Analyst archive: import old and new JSON, repeat exact import, compare revision IDs, reject hash mismatch and duplicate UID, validate annotation against exact report, preserve source, audit and reopen backup. Verify Studio snapshot with/without annotation and optional trace, unknown slots, target references and field candidates against real examples. No automatic turn or training promotion; no video stored by host.
 
 - Analyst training bridge: verify exact selected revisions, distinct declared games and series-level session grouping, authorization, complete roster/brought flags, actual legal choices and targets. Refuse missing evidence, forced/incomplete choices, wrong patch, duplicate revisions and missing split. Test packages on actual annotated held-out sessions; synthetic pipeline tests do not certify competitive accuracy.
+
+- Portable Analyst transfer: export/import into a separate local DB, compare exact bytes and hashes, audit both, refuse corrupt annotation or conflicting stored source. Verify real reviewed JSON before deleting the original recording; no automatic deletion permission.
