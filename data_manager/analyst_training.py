@@ -8,7 +8,8 @@ from archive_integrity import open_readonly
 from analyst_archive import DEFAULT,source
 from analyst_export import validate as validate_export
 from analyst_annotations import validate as validate_annotations,text
-from prepare_training import token,identifier
+from prepare_training import token
+from build_dataset import identifier
 from train_personal import train as train_models
 from neural_package import package as neural_package
 from model_package import package as empirical_package
